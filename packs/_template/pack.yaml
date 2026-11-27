@@ -1,0 +1,28 @@
+# Copy this folder to packs/<your-pack-id>/ and edit.
+# Run `redline validate packs/<your-pack-id>` until it passes, then `redline render`.
+pack: my-pack            # lowercase letters, digits and dashes
+name: My Pack
+version: 0.1.0
+requires: core>=1.0
+description: One or two sentences on what this pack is about.
+license: CC-BY-SA-4.0
+authors: [Your Name]
+cards:
+  - id: mp-example-build
+    type: action
+    kind: build            # build | rush | protect | joint
+    title: Example Build
+    flavor: One sentence that sets the scene.
+    effects:
+      - progress: 2
+      - risk: {system: jobs, n: 1}     # a system id, a list of ids, "any" or "most_risk"
+
+  - id: mp-example-event
+    type: event
+    title: Example Event
+    question: What could go wrong if ...?
+    effects:
+      - risk: {system: health, n: 2}
+      - if: {system: finance, risk_at_least: 2}
+        then:
+          - risk: {system: public_trust, n: 1}

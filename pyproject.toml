@@ -1,0 +1,30 @@
+[project]
+name = "redline"
+version = "1.0.0"
+description = "Redline: a free, extensible strategy card game about how AI risk spreads, with pack tools and a print-and-play renderer."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT (code); CC BY-SA 4.0 (cards and guides)" }
+dependencies = ["pyyaml>=6", "pydantic>=2.6", "reportlab>=4.1", "textstat>=0.7"]
+
+[project.scripts]
+redline = "redline.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/redline"]
+
+[tool.ruff]
+line-length = 120
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

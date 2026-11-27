@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run ruff check src tests
+      - run: uv run pytest -q
+      - name: Validate every pack
+        run: |
+          for d in packs/*/; do
+            case "$d" in packs/_template/) continue;; esac
+            uv run redline validate "$d"
+          done
+      - run: uv run redline render core information-integrity --out build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: redline-pdfs
+          path: build/*.pdf
+      - name: Attach PDFs to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" build/*.pdf --clobber

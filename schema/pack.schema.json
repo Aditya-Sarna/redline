@@ -1,0 +1,609 @@
+{
+  "$defs": {
+    "ActorSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "power": {
+          "title": "Power",
+          "type": "string"
+        },
+        "power_text": {
+          "title": "Power Text",
+          "type": "string"
+        },
+        "goal": {
+          "title": "Goal",
+          "type": "string"
+        },
+        "goal_text": {
+          "title": "Goal Text",
+          "type": "string"
+        },
+        "goal_bonus": {
+          "default": 3,
+          "title": "Goal Bonus",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "power",
+        "power_text",
+        "goal",
+        "goal_text"
+      ],
+      "title": "ActorSpec",
+      "type": "object"
+    },
+    "Card": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,48}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "actor",
+            "system",
+            "action",
+            "event",
+            "reference"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 32,
+          "minLength": 2,
+          "title": "Title",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "build",
+                "rush",
+                "protect",
+                "joint"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
+        },
+        "helpers": {
+          "anyOf": [
+            {
+              "enum": [
+                "some",
+                "all"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Helpers"
+        },
+        "question": {
+          "anyOf": [
+            {
+              "maxLength": 90,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Question"
+        },
+        "flavor": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flavor"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "maxLength": 260,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        },
+        "effects": {
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "title": "Effects",
+          "type": "array"
+        },
+        "system": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SystemSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ActorSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "facilitator_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Facilitator Note"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title"
+      ],
+      "title": "Card",
+      "type": "object"
+    },
+    "Cond": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "System"
+        },
+        "risk_at_least": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Risk At Least"
+        },
+        "redline_at_least": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redline At Least"
+        }
+      },
+      "title": "Cond",
+      "type": "object"
+    },
+    "Effect": {
+      "additionalProperties": false,
+      "description": "Exactly one verb per effect.",
+      "properties": {
+        "progress": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Progress"
+        },
+        "risk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskArg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "remove_risk": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskArg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "risk_all": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RiskAllArg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "remove_all": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RemoveAllArg"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "redline": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redline"
+        },
+        "draw": {
+          "anyOf": [
+            {
+              "maximum": 3,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Draw"
+        },
+        "each_draw": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Each Draw"
+        },
+        "leader_progress": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Leader Progress"
+        },
+        "offer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Offer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "if": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cond"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "then": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Then"
+        },
+        "else": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Effect"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Else"
+        }
+      },
+      "title": "Effect",
+      "type": "object"
+    },
+    "Offer": {
+      "additionalProperties": false,
+      "properties": {
+        "discard_kind": {
+          "enum": [
+            "build",
+            "rush",
+            "protect",
+            "joint"
+          ],
+          "title": "Discard Kind",
+          "type": "string"
+        },
+        "then": {
+          "items": {
+            "$ref": "#/$defs/Effect"
+          },
+          "title": "Then",
+          "type": "array"
+        }
+      },
+      "required": [
+        "discard_kind",
+        "then"
+      ],
+      "title": "Offer",
+      "type": "object"
+    },
+    "RemoveAllArg": {
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "default": 1,
+          "maximum": 2,
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "ring_only": {
+          "default": false,
+          "title": "Ring Only",
+          "type": "boolean"
+        }
+      },
+      "title": "RemoveAllArg",
+      "type": "object"
+    },
+    "RiskAllArg": {
+      "additionalProperties": false,
+      "properties": {
+        "n": {
+          "default": 1,
+          "maximum": 2,
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "only_if_risk": {
+          "default": false,
+          "title": "Only If Risk",
+          "type": "boolean"
+        },
+        "ring_only": {
+          "default": false,
+          "title": "Ring Only",
+          "type": "boolean"
+        }
+      },
+      "title": "RiskAllArg",
+      "type": "object"
+    },
+    "RiskArg": {
+      "additionalProperties": false,
+      "properties": {
+        "system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "System"
+        },
+        "n": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "system",
+        "n"
+      ],
+      "title": "RiskArg",
+      "type": "object"
+    },
+    "SystemSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "capacity": {
+          "maximum": 8,
+          "minimum": 2,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "links": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "hub": {
+          "default": false,
+          "title": "Hub",
+          "type": "boolean"
+        },
+        "reset": {
+          "anyOf": [
+            {
+              "maximum": 7,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reset"
+        }
+      },
+      "required": [
+        "capacity",
+        "links"
+      ],
+      "title": "SystemSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "pack": {
+      "pattern": "^[a-z0-9][a-z0-9-]{1,40}$",
+      "title": "Pack",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "requires": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Requires"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "license": {
+      "default": "CC-BY-SA-4.0",
+      "title": "License",
+      "type": "string"
+    },
+    "authors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Authors",
+      "type": "array"
+    },
+    "cards": {
+      "items": {
+        "$ref": "#/$defs/Card"
+      },
+      "title": "Cards",
+      "type": "array"
+    }
+  },
+  "required": [
+    "pack",
+    "name",
+    "version",
+    "cards"
+  ],
+  "title": "Pack",
+  "type": "object"
+}

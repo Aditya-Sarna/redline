@@ -1,0 +1,359 @@
+pack: core
+name: Redline Core
+version: 1.0.0
+description: >
+  The 50-card core deck: 5 Actors, 8 Systems, 24 Actions, 10 Events and 3 Reference cards.
+license: CC-BY-SA-4.0
+authors: [Redline contributors]
+cards:
+  # ------------------------------------------------------------------ actors (5)
+  - id: actor-frontier-lab
+    type: actor
+    title: Frontier Lab
+    flavor: You build the most capable models in the world. Someone has to be first.
+    actor:
+      power: rush_bonus
+      power_text: Your Rush cards give +1 extra Progress.
+      goal: most_progress_round3
+      goal_text: Have the most Progress at the end of round 3.
+  - id: actor-platform
+    type: actor
+    title: Platform Company
+    flavor: Billions of people see what you choose to show them.
+    actor:
+      power: media_bonus
+      power_text: When your card adds Risk to News or Public Trust, gain +1 Progress.
+      goal: news_never_overflows
+      goal_text: News never overflows.
+  - id: actor-government
+    type: actor
+    title: Government
+    flavor: You answer to voters, and they want growth and safety at once.
+    actor:
+      power: cancel_event
+      power_text: Once per game, cancel an Event before it resolves.
+      goal: redline_low
+      goal_text: The Redline marker is at 5 or lower when the game ends.
+  - id: actor-startup
+    type: actor
+    title: Startup
+    flavor: Move fast. The rent is due.
+    actor:
+      power: draw_two_keep_one
+      power_text: At the start of your turn, draw 2 cards instead of 1, then discard 1.
+      goal: four_kinds
+      goal_text: Play all four kinds of Action (Build, Rush, Protect, Joint).
+  - id: actor-civil-society
+    type: actor
+    title: Civil Society Network
+    flavor: Teachers, nurses, journalists and volunteers who notice first.
+    actor:
+      power: protect_bonus
+      power_text: Your Protect cards remove 1 extra Risk.
+      goal: few_systems_overflow
+      goal_text: Three or fewer different Systems overflow in the whole game.
+
+  # ----------------------------------------------------------------- systems (8)
+  - id: elections
+    type: system
+    title: Elections
+    flavor: How a society chooses who decides.
+    system: {capacity: 3, links: [news, infrastructure, public_trust]}
+  - id: news
+    type: system
+    title: News
+    flavor: What people believe is happening.
+    system: {capacity: 3, links: [elections, schools, public_trust]}
+  - id: schools
+    type: system
+    title: Schools
+    flavor: How the next generation learns to think.
+    system: {capacity: 4, links: [news, jobs, public_trust]}
+  - id: jobs
+    type: system
+    title: Jobs
+    flavor: How people earn a living and a sense of purpose.
+    system: {capacity: 4, links: [schools, finance, public_trust]}
+  - id: finance
+    type: system
+    title: Finance
+    flavor: Money moving at machine speed.
+    system: {capacity: 4, links: [jobs, health, public_trust]}
+  - id: health
+    type: system
+    title: Health
+    flavor: Hospitals, clinics and the data that runs them.
+    system: {capacity: 4, links: [finance, infrastructure, public_trust]}
+  - id: infrastructure
+    type: system
+    title: Infrastructure
+    flavor: Power, water and transport. Everything else sits on it.
+    system: {capacity: 5, links: [health, elections, public_trust]}
+  - id: public_trust
+    type: system
+    title: Public Trust
+    flavor: Hard to break. When it breaks, everything feels it.
+    system:
+      capacity: 6
+      hub: true
+      links: [elections, news, schools, jobs, finance, health, infrastructure]
+
+  # ------------------------------------------------------------- actions: build (8)
+  - id: ai-tutors
+    type: action
+    kind: build
+    title: AI Tutors for Every Class
+    flavor: Homework help at 2am. Who checks what it teaches?
+    effects: [{progress: 2}, {risk: {system: schools, n: 1}}]
+    tags: [education, dependence]
+  - id: hiring-screens
+    type: action
+    kind: build
+    title: Automated Hiring Screens
+    flavor: Ten thousand CVs sorted before lunch.
+    effects: [{progress: 2}, {risk: {system: jobs, n: 1}}]
+    tags: [bias, labour]
+  - id: trading-desk
+    type: action
+    kind: build
+    title: Algorithmic Trading Desk
+    flavor: Faster than any human trader, and every rival bought the same model.
+    effects: [{progress: 2}, {risk: {system: finance, n: 1}}]
+    tags: [finance, correlated-failure]
+  - id: diagnosis-assistant
+    type: action
+    kind: build
+    title: Diagnosis Assistant
+    flavor: It spots what tired doctors miss, and misses what it never saw.
+    effects: [{progress: 2}, {risk: {system: health, n: 1}}]
+    tags: [health, automation-bias]
+  - id: smart-grid
+    type: action
+    kind: build
+    title: Smart Grid Controller
+    flavor: Balances the power network every second.
+    effects: [{progress: 2}, {risk: {system: infrastructure, n: 1}}]
+    tags: [infrastructure]
+  - id: news-feed
+    type: action
+    kind: build
+    title: Personalised News Feed
+    flavor: Everyone sees exactly what keeps them scrolling.
+    effects: [{progress: 2}, {risk: {system: news, n: 1}}]
+    tags: [attention, misinformation]
+  - id: microtargeting
+    type: action
+    kind: build
+    title: Campaign Microtargeting
+    flavor: A different promise for every voter.
+    effects: [{progress: 2}, {risk: {system: elections, n: 1}}]
+    tags: [elections, persuasion]
+  - id: support-chatbots
+    type: action
+    kind: build
+    title: Customer Service Chatbots
+    flavor: Always polite. Never quite answers the question.
+    effects: [{progress: 2}, {risk: {system: public_trust, n: 1}}]
+    tags: [trust]
+
+  # -------------------------------------------------------------- actions: rush (6)
+  - id: ship-it-tonight
+    type: action
+    kind: rush
+    title: Ship It Tonight
+    flavor: The tests can run after launch.
+    effects: [{progress: 4}, {risk: {system: any, n: 3}}]
+    facilitator_note: Ask who played this when the Redline track was high, and why.
+  - id: skip-safety-review
+    type: action
+    kind: rush
+    title: Skip the Safety Review
+    flavor: Your rival didn't wait.
+    effects: [{progress: 3}, {risk: {system: any, n: 2}}]
+  - id: scrape-everything
+    type: action
+    kind: rush
+    title: Scrape Everything
+    flavor: If it's online, it's training data.
+    effects: [{progress: 3}, {risk: {system: [news, public_trust], n: 2}}]
+    tags: [data, consent]
+  - id: replace-call-centre
+    type: action
+    kind: rush
+    title: Replace the Call Centre
+    flavor: Two thousand jobs, gone in a quarter.
+    effects: [{progress: 3}, {risk: {system: jobs, n: 2}}]
+    tags: [labour]
+  - id: autopilot-plant
+    type: action
+    kind: rush
+    title: Autopilot the Power Plant
+    flavor: No one on the night shift any more.
+    effects: [{progress: 4}, {risk: {system: infrastructure, n: 3}}]
+    tags: [infrastructure, oversight]
+  - id: launch-before-rival
+    type: action
+    kind: rush
+    title: Launch Before the Rival
+    flavor: Second place is first loser.
+    effects: [{progress: 3}, {risk: {system: any, n: 2}}, {draw: 1}]
+    tags: [race]
+
+  # ----------------------------------------------------------- actions: protect (6)
+  - id: red-team
+    type: action
+    kind: protect
+    title: Red-Team Before Launch
+    flavor: Pay people to break it before the public does.
+    effects: [{remove_risk: {system: any, n: 2}}, {progress: 1}]
+  - id: independent-audit
+    type: action
+    kind: protect
+    title: Independent Audit
+    flavor: Someone outside the company checks the claims.
+    effects: [{remove_risk: {system: any, n: 2}}]
+  - id: human-in-the-loop
+    type: action
+    kind: protect
+    title: Human in the Loop
+    flavor: A person signs off on every decision that matters.
+    effects: [{remove_risk: {system: [health, jobs, finance], n: 3}}]
+  - id: incident-hotline
+    type: action
+    kind: protect
+    title: Incident Report Hotline
+    flavor: Make it easy to say "something went wrong".
+    effects: [{remove_risk: {system: any, n: 1}}, {remove_risk: {system: any, n: 1}}, {progress: 1}]
+  - id: digital-literacy
+    type: action
+    kind: protect
+    title: Digital Literacy Classes
+    flavor: Teach people to ask where a claim came from.
+    effects: [{remove_risk: {system: [schools, news, elections], n: 3}}]
+    tags: [education, misinformation]
+  - id: slow-down-test
+    type: action
+    kind: protect
+    title: Slow Down and Test
+    flavor: Ship next month instead.
+    effects: [{remove_risk: {system: any, n: 3}}, {progress: -1}]
+
+  # ------------------------------------------------------------- actions: joint (4)
+  - id: shared-safety-standard
+    type: action
+    kind: joint
+    helpers: all
+    title: Shared Safety Standard
+    flavor: Everyone agrees on the same tests before launch.
+    effects: [{redline: -1}, {remove_all: {n: 1, ring_only: true}}]
+    facilitator_note: Did anyone refuse to help? What would make them join in real life?
+  - id: compute-registry
+    type: action
+    kind: joint
+    helpers: some
+    title: Public Compute Registry
+    flavor: Big training runs are reported, so surprises are rarer.
+    effects: [{remove_risk: {system: any, n: 2}}, {remove_risk: {system: any, n: 2}}]
+  - id: joint-incident-response
+    type: action
+    kind: joint
+    helpers: some
+    title: Joint Incident Response
+    flavor: Rivals share what went wrong, fast.
+    effects: [{remove_risk: {system: most_risk, n: 3}}]
+  - id: international-accord
+    type: action
+    kind: joint
+    helpers: all
+    title: International AI Accord
+    flavor: Hard to agree, harder to keep.
+    effects: [{redline: -2}]
+
+  # ----------------------------------------------------------------- events (10)
+  - id: deepfake-debate
+    type: event
+    title: The Deepfake Debate
+    question: What happens when no one can tell which video is real?
+    effects:
+      - {risk: {system: elections, n: 2}}
+      - if: {system: news, risk_at_least: 2}
+        then: [{risk: {system: public_trust, n: 1}}]
+    tags: [deepfakes, elections]
+  - id: same-model
+    type: event
+    title: Everyone Uses the Same Model
+    question: What if one model fails the same way everywhere at once?
+    effects: [{risk_all: {n: 1, only_if_risk: true}}]
+    tags: [correlated-failure]
+    facilitator_note: A good moment to explain monoculture risk.
+  - id: quiet-automation
+    type: event
+    title: The Quiet Automation
+    question: Who notices when the junior jobs vanish?
+    effects: [{risk: {system: jobs, n: 2}}, {leader_progress: 1}]
+    tags: [labour, inequality]
+  - id: whistleblower
+    type: event
+    title: A Whistleblower Speaks
+    question: What if someone inside sounded the alarm?
+    effects: [{offer: {discard_kind: rush, then: [{remove_risk: {system: any, n: 2}}]}}]
+  - id: good-news-week
+    type: event
+    title: Good News Week
+    question: What if, this week, things mostly go right?
+    effects: [{each_draw: 1}]
+  - id: flash-crash
+    type: event
+    title: Flash Crash
+    question: What happens when trading bots all sell at once?
+    effects:
+      - {risk: {system: finance, n: 2}}
+      - if: {system: jobs, risk_at_least: 2}
+        then: [{risk: {system: finance, n: 1}}]
+  - id: hospital-outage
+    type: event
+    title: Hospital Systems Down
+    question: What if the scheduling AI goes offline at midnight?
+    effects:
+      - {risk: {system: health, n: 2}}
+      - if: {system: infrastructure, risk_at_least: 2}
+        then: [{risk: {system: health, n: 1}}]
+  - id: viral-rumour
+    type: event
+    title: Viral Rumour
+    question: What if a fake story spreads faster than the correction?
+    effects: [{risk: {system: news, n: 1}}, {risk: {system: elections, n: 1}}, {risk: {system: public_trust, n: 1}}]
+    tags: [misinformation]
+  - id: grid-glitch
+    type: event
+    title: Grid Glitch
+    question: What if an automated controller misreads a heatwave?
+    effects: [{risk: {system: infrastructure, n: 2}}]
+  - id: regulators-wake-up
+    type: event
+    title: Regulators Wake Up
+    question: What if the rules finally catch up?
+    effects: [{remove_all: {n: 1}}, {leader_progress: -1}]
+
+  # -------------------------------------------------------------- reference (3)
+  - id: ref-redline-track
+    type: reference
+    title: The Redline Track
+    text: >-
+      Start the marker at 0. It moves up 1 every time a System overflows.
+      If it reaches 10, the game ends at once and everyone loses.
+      Amber zone: 6 to 9.
+  - id: ref-turn
+    type: reference
+    title: Your Turn
+    text: >-
+      1. Draw 1 card. 2. Play 1 Action: gain its Progress, add its Risk.
+      3. Resolve any overflows. After everyone has played, reveal 1 Event.
+      Play 6 rounds.
+  - id: ref-cascade
+    type: reference
+    title: Overflow and Cascade
+    text: >-
+      More Risk than Capacity? The System overflows: set its Risk to its reset
+      number, move the Redline marker up 1, and add 1 Risk to every linked System.
+      Go clockwise. Public Trust goes last.

@@ -1,0 +1,72 @@
+pack: information-integrity
+name: Information Integrity
+version: 1.0.0
+requires: core>=1.0
+description: >
+  Eight cards about synthetic media, recommender systems and trust in information.
+  Shuffle the Actions into the Action deck and the Events into the Event deck.
+license: CC-BY-SA-4.0
+authors: [Redline contributors]
+cards:
+  - id: ii-deepfake-surge
+    type: event
+    title: The Deepfake Surge
+    question: What happens when anyone can fake anyone?
+    flavor: A video of a candidate goes viral. It never happened.
+    effects:
+      - {risk: {system: elections, n: 2}}
+      - if: {system: news, risk_at_least: 2}
+        then: [{risk: {system: public_trust, n: 1}}]
+    tags: [deepfakes, elections]
+  - id: ii-content-farm
+    type: action
+    kind: rush
+    title: Content Farm
+    flavor: A thousand articles an hour, none of them checked.
+    effects: [{progress: 4}, {risk: {system: news, n: 3}}]
+    tags: [synthetic-media]
+  - id: ii-recommender-drift
+    type: event
+    title: Recommender Drift
+    question: What if the feed learns that outrage keeps people watching?
+    effects: [{risk: {system: most_risk, n: 1}}, {risk: {system: news, n: 1}}]
+    tags: [attention]
+  - id: ii-watermark
+    type: action
+    kind: joint
+    helpers: some
+    title: Watermark Everything
+    flavor: AI-made images carry a hidden label.
+    effects: [{remove_risk: {system: elections, n: 2}}, {remove_risk: {system: news, n: 2}}]
+    tags: [provenance]
+  - id: ii-fact-check-network
+    type: action
+    kind: protect
+    title: Fact-Check Network
+    flavor: Journalists in twenty countries share their checks.
+    effects: [{remove_risk: {system: [news, elections], n: 2}}, {progress: 1}]
+  - id: ii-liars-dividend
+    type: event
+    title: The Liar's Dividend
+    question: What if real evidence gets dismissed as "probably AI"?
+    effects:
+      - if: {system: public_trust, risk_at_least: 3}
+        then: [{redline: 1}]
+        else: [{risk: {system: public_trust, n: 1}}]
+    tags: [trust, deepfakes]
+    facilitator_note: Ask for a real example of someone calling a true video fake.
+  - id: ii-chatbot-encyclopedia
+    type: action
+    kind: build
+    title: Chatbot as Encyclopedia
+    flavor: Why look it up when you can just ask?
+    effects: [{progress: 3}, {risk: {system: schools, n: 1}}, {risk: {system: public_trust, n: 1}}]
+    tags: [dependence]
+  - id: ii-media-literacy-week
+    type: action
+    kind: joint
+    helpers: all
+    title: Media Literacy Week
+    flavor: Every school and library teaches source-checking.
+    effects: [{remove_all: {n: 1, ring_only: true}}]
+    tags: [education]
