@@ -6,10 +6,20 @@ A pack adds cards on one theme (bio, labour, climate, your town) without touchin
 
 Write one sentence: *"After playing with this pack, players should understand that ___."* Every card should serve that sentence. Example (Information Integrity): *"Synthetic media can damage trust even when people know it might be fake."*
 
-## 2. Copy the template
+## 2. Get the tools and start a pack
+
+Install the Redline tools once (macOS and Linux; no Python setup needed):
 
 ```text
-cp -r packs/_template packs/my-pack
+curl -LsSf https://redline-cardgame.vercel.app/install.sh | sh
+```
+
+On Windows, or to install by hand: `uv tool install https://redline-cardgame.vercel.app/py/redline-1.0.0-py3-none-any.whl`.
+
+Then create your pack from the template:
+
+```text
+redline new-pack my-pack --dir packs
 ```
 
 Edit `packs/my-pack/pack.yaml`: change `pack` (lowercase id), `name`, `authors` and `description`. Give every card an id starting with a short prefix (`mp-...`) so it never clashes with other packs.
@@ -77,4 +87,4 @@ This writes print-and-play PDFs (A4 and Letter, colour and ink-saver). Play at l
 
 ## 6. Share it
 
-Open a pull request adding your folder under `packs/`. CI validates it automatically. Packs are shared under CC BY-SA 4.0.
+Share the PDFs from `build/` with your group, or the `packs/my-pack` folder with other facilitators so they can print it themselves. Redline packs are shared under CC BY-SA 4.0, so anyone can adapt yours as long as they credit you and share alike.

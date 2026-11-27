@@ -25,7 +25,7 @@ The repository is the game, the tools and the classroom kit:
 Download the PDFs from the [website](https://redline-cardgame.vercel.app/#download) or the latest release, or build them yourself:
 
 ```bash
-uv tool install .            # or: pip install .
+curl -LsSf https://redline-cardgame.vercel.app/install.sh | sh   # or, from this folder: uv tool install .
 redline render core information-integrity --out build/
 ```
 
