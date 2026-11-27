@@ -16,7 +16,7 @@ from .render import page_count, render_cards, render_markdown
 from .schema import json_schema
 from .validate import validate, value_score
 
-DOCS_DIR = PACKS_DIR.parent / "docs"
+DOCS_DIR = PACKS_DIR.parent / "docs"  # _data/docs when installed, <repo>/docs in a checkout
 DOCS = {
     "rules": ("rules.md", True, "Redline - Rules"),
     "facilitator-guide": ("facilitator-guide.md", False, "Redline - Facilitator Guide"),

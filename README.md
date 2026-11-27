@@ -1,5 +1,7 @@
 # Redline
 
+**Website (downloads, rules, card gallery, bot games in the browser):** https://redline-cardgame.vercel.app
+
 **A free, print-and-play strategy card game about how AI risk spreads.** For 3–5 players
 aged 13+, about 45 minutes. Each player gains from their own choices about AI, while a
 shared Redline track rises with every risky one. When part of society overflows, the
@@ -20,7 +22,7 @@ The repository is the game, the tools and the classroom kit:
 
 ## Print and play
 
-Download the PDFs from the latest release, or build them yourself:
+Download the PDFs from the [website](https://redline-cardgame.vercel.app/#download) or the latest release, or build them yourself:
 
 ```bash
 uv tool install .            # or: pip install .
@@ -70,6 +72,17 @@ The bots never coordinate and help with Joint cards only grudgingly, so real tab
 should lose less often. Playtests decide. During tuning, the overflow rule changed from
 "reset to Capacity" (88% bot losses) to "reset to the R mark", which is half Capacity
 (62%). See [`docs/design-notes.md`](docs/design-notes.md).
+
+## Website
+
+`site/` builds the public site into `site-dist/`: landing page, freshly rendered PDFs, a card gallery generated from
+the pack files, the guides, and a bot-game viewer that runs the real engine in the browser with Pyodide (no server).
+The wheel now ships the packs and guides inside the package, so `uv tool install .` works outside the repository
+(CI checks this). Deploy (after `vercel link --project redline-cardgame` in `site/`):
+
+```bash
+cd site && npm ci && npm run deploy   # pytest, ruff, build wheel + PDFs + site, vercel deploy --prod
+```
 
 ## Contributing packs
 

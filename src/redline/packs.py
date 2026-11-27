@@ -10,7 +10,9 @@ from pydantic import ValidationError
 
 from .schema import Card, Effect, Pack
 
-PACKS_DIR = Path(__file__).resolve().parent.parent.parent / "packs"
+_HERE = Path(__file__).resolve().parent
+# Installed wheel: data ships inside the package. Source checkout: use the repository folders.
+PACKS_DIR = _HERE / "_data" / "packs" if (_HERE / "_data" / "packs").is_dir() else _HERE.parent.parent / "packs"
 
 
 class PackError(Exception):

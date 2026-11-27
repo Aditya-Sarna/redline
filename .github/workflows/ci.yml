@@ -19,6 +19,11 @@ jobs:
             case "$d" in packs/_template/) continue;; esac
             uv run redline validate "$d"
           done
+      - name: Installed wheel works outside the repository
+        run: |
+          uv build --wheel --out-dir dist
+          uv venv /tmp/rl && VIRTUAL_ENV=/tmp/rl uv pip install dist/*.whl
+          cd /tmp && /tmp/rl/bin/redline validate core information-integrity && /tmp/rl/bin/redline render core --out /tmp/rl-out
       - run: uv run redline render core information-integrity --out build
       - uses: actions/upload-artifact@v4
         with:
