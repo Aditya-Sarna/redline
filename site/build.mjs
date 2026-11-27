@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, esc, md } from "./sitekit.mjs";
+import { build, esc, hero, md } from "./sitekit.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -31,36 +31,31 @@ const site = {
   nav: [{ href: "/", label: "Home" }, { href: "/#download", label: "Download" }, { href: "/rules", label: "Rules" }, { href: "/cards", label: "Cards" }, { href: "/#bots", label: "Watch bots play" }, { href: "/facilitator-guide", label: "For teachers" }],
   footer: "Redline · Cards, rules and guides: CC BY-SA 4.0 · Code: MIT · An original design. The bot demo runs the real rules engine in your browser; nothing is sent to a server.",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
-  css: `.facts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.facts span{background:var(--code);border-radius:99px;padding:4px 12px;font-size:15px}
+  css: `.facts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.facts span{background:var(--code);border-radius:2px;padding:4px 12px;font-size:15px}
 .meter{display:flex;gap:4px;margin:6px 0}.meter .cell{flex:1;height:16px;border-radius:3px;background:var(--code);border:1px solid var(--line)}.meter .cell.on{background:var(--accent)}.meter .cell.last{border-color:var(--bad);border-width:2px}
-#log{max-height:22em;overflow-y:auto;padding-left:1.4em;font-size:15px;background:var(--code);border-radius:10px;padding:10px 10px 10px 2.2em}#log li.event{font-weight:650}#log li.overflow{color:var(--bad);list-style:none}
+#log{max-height:22em;overflow-y:auto;padding-left:1.4em;font-size:15px;background:var(--code);border-radius:2px;padding:10px 10px 10px 2.2em}#log li.event{font-weight:650}#log li.overflow{color:var(--bad);list-style:none}
 .lost{color:var(--bad);font-weight:650}.won{color:var(--good);font-weight:650}.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.ctl label{margin:0 0 4px}.ctl select,.ctl input[type=text]{width:auto;min-width:7em}
-.check{display:flex;gap:8px;align-items:center;font-weight:400}.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:12px}
-.gcard{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.gcard h3{margin:2px 0 6px;font-size:17px}.gcard .t{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
-.gcard.actor{border-color:#5b4a8b}.gcard.system{border-color:#3f6e8c}.gcard.action{border-color:#b9770e}.gcard.event{border-color:#8e44ad}.gcard.reference{border-color:var(--muted)}
+.check{display:flex;gap:8px;align-items:center;font-weight:400}.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px 28px}
+.gcard{border-top:1px solid var(--fg);padding:10px 0 4px}.gcard h3{margin:2px 0 6px;font-size:18px;letter-spacing:-.01em}.gcard .t{font-size:12px;letter-spacing:.04em;color:var(--muted)}
 .gcard p{font-size:14px;margin:6px 0}.gcard .fl{font-style:italic;color:var(--muted)}.status{min-height:1.5em}.err{color:var(--bad)}`,
 };
 
 const pdfRow = (label, base) => {
-  const cell = (v) => { const f = `${base}-${v}.pdf`; return pdfs.includes(f) ? `<a href="/downloads/${f}" download>${v.replace("-inksaver", " ink-saver").toUpperCase().replace("LETTER", "Letter")}</a> <span class="muted small">${kb(f)}</span>` : "—"; };
+  const cell = (v) => { const f = `${base}-${v}.pdf`; return pdfs.includes(f) ? `<a href="/downloads/${f}" download aria-label="${label}, ${v.replace("-inksaver", " ink-saver")}, PDF">PDF</a> <span class="muted small">${kb(f)}</span>` : "—"; };
   return `<tr><td>${label}</td><td>${cell("a4")}</td><td>${cell("a4-inksaver")}</td><td>${cell("letter")}</td><td>${cell("letter-inksaver")}</td></tr>`;
 };
 
 const home = `
-<h1>A card game about how AI risk spreads</h1>
-<p class="lead">Each player gains from their own choices about AI, while a shared Redline track rises with every risky one. When part of society overflows, the trouble cascades to everything linked to it. Cross the line and everyone loses.</p>
-<div class="facts"><span>3–5 players</span><span>Ages 13+</span><span>About 45 minutes</span><span>Free to print</span><span>${cards.length} cards</span></div>
-<p><a class="btn primary" href="#download">Download and print</a><a class="btn" href="/rules">Read the rules</a><a class="btn" href="#bots">Watch bots play</a></p>
-
-<h2 id="download">Download (print and play)</h2>
-<p>Card sheets have 9 cards per page with crop marks (63 × 88 mm). Every card type has an icon and a word label, so the ink-saver versions work in greyscale.</p>
+${hero({"title": "Redline", "lede": "A card game where everyone can win, and everyone can lose.", "sub": "Each player builds their own AI future and scores points for it. Every risky move also pushes a shared Redline track upward. When one part of society overflows, the damage spreads to everything connected to it. Cross the line and the whole table loses.", "facts": [["Players", "3 to 5"], ["Ages", "13 and up"], ["Time", "About 45 minutes"], ["Price", "Free to print, CC BY-SA 4.0"], ["Includes", `${cards.length} cards, rules, a teacher's guide and a playtest kit`]], "actions": [["#download", "Download and print"], ["/rules", "Read the rules"], ["#bots", "Watch bots play"]]})}
+<h2 id="download">Print and play</h2>
+<p class="sub">Nine cards to a page with crop marks, at standard card size (63 × 88 mm). Every card carries an icon and a word label, so the ink-saver files print fine in black and white.</p>
 <div class="table"><table><thead><tr><th>File</th><th>A4</th><th>A4 ink-saver</th><th>US Letter</th><th>Letter ink-saver</th></tr></thead><tbody>
 ${pdfRow("Cards (core + Information Integrity pack)", "redline-cards")}${pdfRow("Rules sheet", "redline-rules")}${pdfRow("Facilitator and debrief guide", "redline-facilitator-guide")}${pdfRow("Playtest kit", "redline-playtest-kit")}${pdfRow("Pack-authoring guide", "redline-pack-authoring")}
 </tbody></table></div>
 
 <section id="bots" class="card" aria-labelledby="bots-h">
 <h2 id="bots-h" class="mt0">Watch bots play</h2>
-<p class="small muted">Deal a game and step through it turn by turn. The real rules engine and bots run in your browser (Python via Pyodide). The same seed always gives the same game.</p>
+<p class="sub">Deal a game and step through it one turn at a time. The real rules engine and bots play in your browser. The same seed always deals the same game.</p>
 <div class="ctl"><div><label for="players">Players</label><select id="players"><option>3</option><option selected>4</option><option>5</option></select></div>
 <div><label for="seed">Seed (optional)</label><input type="text" id="seed" inputmode="numeric" placeholder="random"></div>
 <label class="check"><input type="checkbox" id="expansion"> Add the Information Integrity pack</label>
@@ -73,16 +68,16 @@ ${pdfRow("Cards (core + Information Integrity pack)", "redline-cards")}${pdfRow(
 <div class="row"><button class="btn" type="button" id="next">Next turn</button><button class="btn" type="button" id="all">Play to the end</button></div>
 <div id="end" aria-live="polite" hidden></div>
 </div>
-<h3>Many games at once</h3>
-<p class="small muted">A sanity check of the rules, not a balance verdict: bots never coordinate.</p>
+<h3>Five hundred games at once</h3>
+<p class="small muted">A quick check that the rules hold together. Bots never cooperate, so they lose more often than people do.</p>
 <button class="btn" type="button" id="many">Play 500 bot games</button>
 <div id="many-out" class="small" aria-live="polite"></div>
 </section>
 
-<h2>For classrooms and workshops</h2>
+<h2>For classrooms</h2>
 <p>The <a href="/facilitator-guide">facilitator guide</a> covers running a session with ages 13–23 and a structured debrief. The <a href="/playtest-kit">playtest kit</a> has a tally sheet, an anonymous pre/post check and a scoring rubric. You can <a href="/pack-authoring">write your own pack</a> of cards about a topic you care about.</p>
 
-<h2>Current numbers</h2>
+<h2>How bots fare</h2>
 ${md(section("Current numbers \\(bot smoke test, 4,000 games, core deck\\)"), { links })}
 `;
 
