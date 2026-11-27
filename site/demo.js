@@ -35,8 +35,8 @@ function draw() {
   end.hidden = !done;
   if (done) {
     end.replaceChildren(
-      el("p", game.lost ? "lost" : "won", game.lost ? `The world lost: the Redline reached ${game.redline} in round ${game.rounds}. Every player loses.` : `The world survived with the Redline at ${game.redline}. ${game.winner ? `${game.winner} wins` : "No winner"}.`),
-      el("p", "small muted", `Scores: ${game.scores.join(", ")} · seed ${game.seed} (type it in to replay this exact game) · overflows: ${Object.entries(game.overflows).map(([k, v]) => `${k.replace(/_/g, " ")} ${v}`).join(", ") || "none"}`));
+      el("p", game.lost ? "lost" : "won", game.lost ? `The Redline hit the top in round ${game.rounds}. Everyone loses.` : `Society held together, with the Redline at ${game.redline}. ${game.winner ? `${game.winner} wins.` : "No one wins."}`),
+      el("p", "small muted", `Scores: ${game.scores.join(", ")} · game number ${game.seed} · overflows: ${Object.entries(game.overflows).map(([k, v]) => `${k.replace(/_/g, " ")} ${v}`).join(", ") || "none"}`));
   }
 }
 
@@ -45,14 +45,14 @@ async function deal() {
   btn.disabled = true;
   $("err").hidden = true;
   try {
-    $("status").textContent = "Starting the Python engine (about 9 MB, downloaded once)…";
+    $("status").textContent = "Dealing. The first game takes a few seconds to load…";
     game = await py.call("play", { players: Number($("players").value), seed: $("seed").value.trim(), expansion: $("expansion").checked });
     shown = 0;
     $("game").hidden = false;
-    $("status").textContent = `Dealt game with seed ${game.seed}. Step through it, or play it to the end.`;
+    $("status").textContent = `Game number ${game.seed}. Step through it one turn at a time, or jump to the end.`;
     draw();
   } catch (e) {
-    $("err").textContent = `The Python engine failed: ${e.message}. Reload the page to retry.`;
+    $("err").textContent = "Something went wrong while loading. Reload the page to try again.";
     $("err").hidden = false;
     $("status").textContent = "";
   } finally { btn.disabled = false; }
@@ -65,21 +65,6 @@ function step() {
   draw();
 }
 
-async function many() {
-  const btn = $("many");
-  btn.disabled = true;
-  const out = $("many-out");
-  out.textContent = "Playing…";
-  try {
-    const s = await py.call("many", { games: 500, expansion: $("expansion").checked });
-    const pct = (x) => `${Math.round(x * 100)}%`;
-    out.replaceChildren(
-      el("p", "", `World lost in ${pct(s.loss_rate)} of ${s.games} bot games. Games with a cascade of 2+ Systems: ${pct(s.games_with_cascade_len_2plus)}. Leader after round 4 went on to win: ${pct(s.leader_after_r4_wins)}.`),
-      el("p", "small muted", `Win share by Actor when the world survived: ${Object.entries(s.actor_win_share_when_survived).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}. Bots never coordinate, so real tables should lose less often.`));
-  } catch (e) { out.textContent = `Failed: ${e.message}`; } finally { btn.disabled = false; }
-}
-
 $("deal").addEventListener("click", deal);
 $("next").addEventListener("click", step);
 $("all").addEventListener("click", () => { shown = game.log.length; draw(); });
-$("many").addEventListener("click", many);
