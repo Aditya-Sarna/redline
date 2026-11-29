@@ -28,7 +28,7 @@ const pdfs = readdirSync(join(out, "downloads")).filter((f) => f.endsWith(".pdf"
 const kb = (f) => `${Math.max(1, Math.round(statSync(join(out, "downloads", f)).size / 1024))} KB`;
 
 const site = {
-  name: "Redline", tagline: "a card game where everyone can win, and everyone can lose", url: "https://redline-cardgame.vercel.app", color: "#c0392b",
+  name: "Redline", tagline: "a card game where everyone can win, and everyone can lose", url: "https://redline-cardgame.vercel.app", repo: "https://github.com/Aditya-Sarna/redline", color: "#c0392b",
   nav: [{ href: "/", label: "Home" }, { href: "/#download", label: "Download" }, { href: "/rules", label: "Rules" }, { href: "/cards", label: "Cards" }, { href: "/#watch", label: "Watch a game" }, { href: "/teachers", label: "For teachers" }],
   footer: "Redline · Free to print and share (CC BY-SA 4.0)",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
