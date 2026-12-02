@@ -1,10 +1,10 @@
 // node site/build.mjs -> site-dist/ : landing, print-and-play downloads, card gallery, guides, and a bot-game viewer.
 import { build as esbuild } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { build, esc, hero, installScript, md } from "./sitekit.mjs";
+import { build, esc, installScript, md } from "./sitekit.mjs";
 import { CARD_CSS, cardHTML } from "./cardview.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -32,7 +32,7 @@ const site = {
   name: "Redline", tagline: "a card game where everyone can win, and everyone can lose", url: "https://redline-cardgame.vercel.app", repo: "https://github.com/Aditya-Sarna/redline", color: "#c0392b",
   nav: [{ href: "/", label: "Home" }, { href: "/#download", label: "Download" }, { href: "/rules", label: "Rules" }, { href: "/cards", label: "Cards" }, { href: "/#watch", label: "Watch a game" }, { href: "/teachers", label: "For teachers" }],
   footer: "Redline · Free to print and share (CC BY-SA 4.0)",
-  csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
+  csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true, media: true },
   css: `.facts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.facts span{background:var(--code);border-radius:12px;padding:4px 12px;font-size:15px}
 .meter{display:flex;gap:4px;margin:6px 0}.meter .cell{flex:1;height:16px;border-radius:12px;background:var(--code);border:1px solid var(--line)}.meter .cell.on{background:var(--accent)}.meter .cell.last{border-color:var(--bad);border-width:2px}
 #rl{margin:18px 0 4px}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:8px 40px;margin:18px 0 6px}.board h3{font-size:15px;margin:0 0 6px}
@@ -47,6 +47,8 @@ const site = {
 .check{display:flex;gap:8px;align-items:center;font-weight:400}.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:22px}
 .status{min-height:1.5em}.err{color:var(--bad)}
 ${CARD_CSS}
+${readFileSync(join(here, "theme.css"), "utf8")}
+.rl-float{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px 8px 12px;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:0;transform:translateY(12px);transition:opacity .5s var(--out),transform .5s var(--out);pointer-events:none}.rl-float .di{display:inline-block;height:9px}body.scrolled .rl-float{opacity:1;transform:none}
 @media (max-width:640px){.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cardgrid .rcard{font-size:11.5px;padding:0 9px 7px;border-radius:11px}.cardgrid .rcard .ttl{font-size:14px;margin-top:8px}.cardgrid .rcard .band{margin:0 -9px;padding:6px 9px;font-size:9px;gap:5px}.cardgrid .rcard .ic{width:16px;height:16px;font-size:9px}.cardgrid .rcard .fl{font-size:10px}.cardgrid .rcard .foot{font-size:8px}.cardgrid .rcard .track span{width:15px;height:15px}}`,
 };
 
@@ -55,25 +57,69 @@ const pdfRow = (label, base) => {
   return `<tr><td>${label}</td><td>${cell("a4")}</td><td>${cell("a4-inksaver")}</td><td>${cell("letter")}</td><td>${cell("letter-inksaver")}</td></tr>`;
 };
 
+const D = (pattern, { lattice = "circle", size = 16, color, cls = "di", label } = {}) =>
+  `<span class="${cls}" data-dots data-pattern="${pattern}" data-lattice="${lattice}" data-size="${size}"${color ? ` data-color="${color}"` : ""}${label ? ` data-label="${esc(label)}"` : ""}></span>`;
+const letters = (w) => [...w].map((ch) => `<span>${ch}</span>`).join("");
+const titles = cards.filter((c) => c.type === "action" || c.type === "event").map((c) => c.title);
+
+const opening = `<section id="opening" class="opening" aria-labelledby="opening-h">
+<div class="reel">
+<video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-first.webp" src="/media/opening-720.mp4"></video>
+<img class="last" src="/media/opening-last.webp" srcset="/media/opening-last-640.webp 640w, /media/opening-last.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high">
+</div>
+<button class="skip-intro" type="button" aria-label="Skip the intro">${D("progressRing", { size: 52, color: "#d62718" })}<span class="t">SKIP</span></button>
+<div class="title">
+<h1 id="opening-h" class="mega" aria-label="Redline">${letters("REDLINE")}</h1>
+<p class="kicker">A card game where everyone can win,<br>and everyone can lose.</p>
+<div class="cta"><a class="btn primary" href="#download">${D("pulse", { color: "#ffffff" })}Download and print</a><a class="btn" href="#watch">Watch a game <span class="arr" aria-hidden="true">→</span></a></div>
+<p class="meterline">${D("bounce", { size: 18, lattice: "capsule" })}<span>Scroll</span></p>
+</div>
+<p class="corner bl">Free print-and-play<br>3–5 players · 13+ · 45 min</p>
+<p class="corner br">${cards.length} cards<br>CC BY-SA 4.0</p>
+</section>`;
+
+const marquee = `<div class="marquee bleed" aria-hidden="true">${[0, 1].map(() => `<div class="track">${titles.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`).join("")}</div>`;
+
 const home = `
-<div class="herowrap">${hero({ title: "Redline", lede: "A card game where everyone can win, and everyone can lose.",
-  sub: "Each of you runs part of society, from a frontier AI lab to a government. Every turn you choose: push ahead and score, or play it safe. Every risky choice raises the shared Redline. When one part of society overflows, the trouble spreads to everything connected to it, and if the Redline hits the top, the whole table loses.",
-  facts: [["Players", "3 to 5"], ["Ages", "13 and up"], ["Time", "About 45 minutes"], ["Price", "Free. Print it at home or school"], ["In the box", `${cards.length} cards, a two-page rulebook and a teacher's guide`]],
-  actions: [["#download", "Download and print"], ["/rules", "Read the rules"], ["#watch", "Watch a game"]] })}
-<div class="fan">${["Frontier Lab", "Ship It Tonight", "News"].map((t) => cardHTML(cards.find((c) => c.title === t), { tag: "div", title: "p" })).join("")}</div></div>
-<h2 id="download">Print and play</h2>
-<p class="sub">Print the cards on ordinary paper, cut along the marks and you are ready to play. The ink-saver versions look just as good in black and white.</p>
-<div class="table"><table><thead><tr><th>File</th><th>A4</th><th>A4 ink-saver</th><th>US Letter</th><th>Letter ink-saver</th></tr></thead><tbody>
+${marquee}
+<section class="sec" aria-labelledby="idea-h">
+<p class="eyebrow" data-reveal><span class="n">01</span> How it plays</p>
+<div class="split">
+<div><h2 id="idea-h" data-reveal>Push ahead or play it safe</h2><p class="statement" data-reveal="1">Each of you runs part of society, from a frontier AI lab to a government. Every risky choice raises the shared <em>Redline</em>. If it hits the top, <em>the whole table loses</em>.</p></div>
+<ul class="moves">
+<li data-reveal="1">${D("pulse", { size: 40, cls: "di", color: "#d62718" })}<div><b>Push ahead</b><p>Play a risky card for big progress. It adds risk to jobs, news, elections or the power grid.</p></div></li>
+<li data-reveal="2">${D("breathe", { size: 40, cls: "di", color: "#2e6b3a" })}<div><b>Play it safe</b><p>Protect a system, slow down, or team up on a joint card. Less progress, less risk.</p></div></li>
+<li data-reveal="3">${D("ripple", { size: 40, cls: "di", color: "#e0621b" })}<div><b>Watch it spread</b><p>When one part of society overflows, the trouble spreads to everything linked to it and the Redline goes up.</p></div></li>
+<li data-reveal="4">${D("heartbeat", { size: 40, cls: "di", color: "#d62718" })}<div><b>Hold the line</b><p>Hit the top and everyone loses, whatever their score. Keep it down and the best score wins.</p></div></li>
+</ul>
+</div>
+<div class="numbers" data-reveal><div><strong>3–5</strong><span>Players</span></div><div><strong>13+</strong><span>Ages</span></div><div><strong>45</strong><span>Minutes</span></div><div><strong>${cards.length}</strong><span>Cards</span></div></div>
+</section>
+
+<section class="cards-sec paper bleed" aria-labelledby="cards-h">
+<p class="eyebrow" data-reveal><span class="n">02</span> The cards</p>
+<h2 id="cards-h" data-reveal>Five actors. Eight systems. One line.</h2>
+<div class="fan">${["Frontier Lab", "Ship It Tonight", "News"].map((t, i) => `<div data-reveal="${i}">${cardHTML(cards.find((c) => c.title === t), { tag: "div", title: "p" })}</div>`).join("")}</div>
+<a class="btn" href="/cards" data-reveal>See all ${cards.length} cards <span class="arr" aria-hidden="true">→</span></a>
+</section>
+
+<section id="download" class="sec dl" aria-labelledby="dl-h">
+<p class="eyebrow" data-reveal><span class="n">03</span> Print and play</p>
+<h2 id="dl-h" data-reveal>Print it tonight</h2>
+<p class="sub" data-reveal>Ordinary paper, cut along the marks, and you are ready. The ink-saver versions look just as good in black and white.</p>
+<div class="table" data-reveal><table><thead><tr><th>File</th><th>A4</th><th>A4 ink-saver</th><th>US Letter</th><th>Letter ink-saver</th></tr></thead><tbody>
 ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-cards")}${pdfRow("Rules", "redline-rules")}${pdfRow("Teacher's guide", "redline-facilitator-guide")}${pdfRow("Make your own cards", "redline-pack-authoring")}
 </tbody></table></div>
+</section>
 
-<section id="watch" class="card" aria-labelledby="bots-h">
-<h2 id="bots-h" class="mt0">Watch a game</h2>
-<p class="sub">Not sure how a game goes? Deal one between computer players and step through it turn by turn. Type in a game number to replay the same game.</p>
-<div class="ctl"><div><label for="players">Players</label><select id="players"><option>3</option><option selected>4</option><option>5</option></select></div>
+<section id="watch" class="night bleed" aria-labelledby="bots-h">
+<p class="eyebrow" data-reveal><span class="n">04</span> Watch a game</p>
+<h2 id="bots-h" data-reveal>Deal a game in your browser</h2>
+<p class="sub" data-reveal>Computer players run on the real rules. Step through it turn by turn and see what every card does. Type a game number to replay the same game.</p>
+<div class="ctl" data-reveal><div><label for="players">Players</label><select id="players"><option>3</option><option selected>4</option><option>5</option></select></div>
 <div><label for="seed">Game number (optional)</label><input type="text" id="seed" inputmode="numeric" placeholder="random"></div>
 <label class="check"><input type="checkbox" id="expansion"> Include the Information Integrity expansion</label>
-<button class="btn primary" type="button" id="deal">Deal a game</button></div>
+<button class="btn primary" type="button" id="deal">${D("spinner", { color: "#111110" })}Deal a game</button></div>
 <p id="status" class="status small muted" role="status" aria-live="polite"></p>
 <p id="err" class="err" role="alert" hidden></p>
 <div id="game" hidden>
@@ -85,13 +131,14 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 </div>
 </section>
 
-<h2>For classrooms</h2>
-<p class="sub">Redline was made for classrooms and youth groups. A standard lesson, with teaching, one game and a discussion afterwards, fits into an hour.</p>
-<p>The <a href="/teachers">teacher's guide</a> walks you through running it with ages 13 to 23, including four discussion questions that connect what happened in the game to real news.</p>
-
-<h2>Make your own cards</h2>
-<p>Add a pack of cards about a topic your group cares about, from climate to your own town. The <a href="/make-your-own">pack guide</a> shows how, and it takes about an afternoon.</p>
-
+<section class="closing" aria-label="Classrooms and your own cards">
+<div class="two">
+<div data-reveal><p class="eyebrow"><span class="n">05</span> For classrooms</p><h2>One lesson, one hour</h2><p>Teaching, one game and a discussion fit into an hour. The <a href="/teachers">teacher's guide</a> covers ages 13 to 23, with four discussion questions that connect the game to real news.</p><a class="btn" href="/teachers">Teacher's guide <span class="arr" aria-hidden="true">→</span></a></div>
+<div data-reveal="1"><p class="eyebrow"><span class="n">06</span> Make your own</p><h2>Your town, your pack</h2><p>Add cards about a topic your group cares about, from climate to your own town. The <a href="/make-your-own">pack guide</a> shows how, and it takes about an afternoon.</p><a class="btn" href="/make-your-own">Pack guide <span class="arr" aria-hidden="true">→</span></a></div>
+</div>
+<p class="wordmark" aria-hidden="true">RED<span class="fill">LINE</span></p>
+</section>
+<div class="rl-float" aria-hidden="true"><span class="di" data-dots data-pattern="progress" data-cols="10" data-rows="1" data-size="9" data-color="#d62718" data-scroll-meter data-value="0"></span><span data-scroll-label>Redline 0 / 10</span></div>
 `;
 
 const typeOrder = ["actor", "system", "action", "event", "reference"];
@@ -99,7 +146,7 @@ const gallery = `<h1>All ${cards.length} cards</h1><p class="lead">Every card in
 ${typeOrder.map((t) => { const cs = cards.filter((c) => c.type === t); return cs.length ? `<h2>${t[0].toUpperCase() + t.slice(1)}s (${cs.length})</h2><div class="cardgrid">${cs.map((c) => cardHTML(c)).join("")}</div>` : ""; }).join("")}`;
 
 const pages = [
-  { path: "/", title: "Home", description: "Redline is a free print-and-play strategy card game for 3–5 players about how AI risk spreads. Download the cards, read the rules, or watch bots play in your browser.", body: home, scripts: ["/demo.js"] },
+  { path: "/", title: "Home", description: "Redline is a free print-and-play strategy card game for 3–5 players about how AI risk spreads. Download the cards, read the rules, or watch bots play in your browser.", body: home, lead: opening, bodyClass: "home", scripts: ["/demo.js"] },
   { path: "/cards", title: "Cards", description: `Every Redline card: Actors, Systems, Actions, Events and reference cards, ${cards.length} in all.`, body: gallery },
   ...DOCS.map(([s, t, f]) => ({ path: `/${s}`, title: t, description: `Redline: ${t.toLowerCase()}.`, prose: true, body: md(readFileSync(join(root, "docs", `${f}.md`), "utf8").split("\n").filter((l) => !/tally sheet|playtest kit/i.test(l)).join("\n"), { links }) })),
   { path: "/licence", title: "Licence", description: "Redline licences: cards, rules and guides under CC BY-SA 4.0; code under MIT.", prose: true, body: md(readFileSync(join(root, "LICENSE-CONTENT.md"), "utf8"), { links }) },
@@ -107,9 +154,19 @@ const pages = [
 pages.find((p) => p.path === "/rules").description = "The two-page Redline rules: setup, turns, overflow and cascades, the Redline track, and scoring.";
 pages.find((p) => p.path === "/teachers").description = "How to run Redline with ages 13–23, with timings and a structured debrief.";
 
-build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" }] });
-const idx = join(out, "index.html");
+// Dots Engine bundle and IBM Plex Mono live in site/static (built from the shared studio kit, committed here).
+const studio = join(root, "..", "_studio", "build.mjs");
+if (existsSync(studio)) execFileSync("node", [studio, join(here, "static")], { stdio: "ignore" });
+cpSync(join(here, "static"), out, { recursive: true });
+build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" },
+  ...readdirSync(join(here, "media")).map((f) => ({ from: join(here, "media", f), to: `media/${f}` }))] });
+for (const f of readdirSync(out).filter((x) => x.endsWith(".html"))) {
+  const file = join(out, f);
+  let html = readFileSync(file, "utf8").replace("</body>", '<script type="module" src="/dots.js"></script>\n<script type="module" src="/studio.js"></script>\n</body>');
+  if (f === "index.html") html = html.replace('<body class="home">', `<body class="home" data-wheel="/py/${wheel}">`).replace('<script src="/demo.js" defer></script>', '<script type="module" src="/demo.js"></script>');
+  writeFileSync(file, html);
+}
 writeFileSync(join(out, "install.sh"), installScript(site, wheel, "redline"));
-writeFileSync(idx, readFileSync(idx, "utf8").replace("<body>", `<body data-wheel="/py/${wheel}">`).replace('<script src="/demo.js" defer></script>', '<script type="module" src="/demo.js"></script>'));
 await esbuild({ entryPoints: [join(here, "demo.js")], outfile: join(out, "demo.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });
+await esbuild({ entryPoints: [join(here, "studio.js")], outfile: join(out, "studio.js"), bundle: true, minify: true, format: "esm", target: "es2022", logLevel: "warning" });
 console.log(`built ${out} (wheel ${wheel}, ${pdfs.length} PDFs, ${cards.length} cards)`);

@@ -1,0 +1,3 @@
+dots.js, dots-worker.js: built from Dots Engine (https://dotsengine.dev), MIT License with the Commons Clause,
+  plus React and @ui-sdk/core, @ui-sdk/react (Apache-2.0). Source of the bundle: the shared studio kit.
+fonts/plex-mono-*.woff2: IBM Plex Mono, SIL Open Font License 1.1 (via @fontsource/ibm-plex-mono).
