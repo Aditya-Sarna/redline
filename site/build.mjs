@@ -74,7 +74,7 @@ const opening = `<section id="opening" class="opening" aria-labelledby="opening-
 <div class="cta"><a class="btn primary" href="#download">${D("pulse", { color: "#ffffff" })}Download and print</a><a class="btn" href="#watch">Watch a game <span class="arr" aria-hidden="true">→</span></a></div>
 <p class="meterline">${D("bounce", { size: 18, lattice: "capsule" })}<span>Scroll</span></p>
 </div>
-<p class="corner bl">Free print-and-play<br>3–5 players · 13+ · 45 min</p>
+<p class="corner bl">Free print-and-play<br>3-5 players · 13+ · 45 min</p>
 <p class="corner br">${cards.length} cards<br>CC BY-SA 4.0</p>
 </section>`;
 
@@ -93,7 +93,7 @@ ${marquee}
 <li data-reveal="4">${D("heartbeat", { size: 40, cls: "di", color: "#d62718" })}<div><b>Hold the line</b><p>Hit the top and everyone loses, whatever their score. Keep it down and the best score wins.</p></div></li>
 </ul>
 </div>
-<div class="numbers" data-reveal><div><strong>3–5</strong><span>Players</span></div><div><strong>13+</strong><span>Ages</span></div><div><strong>45</strong><span>Minutes</span></div><div><strong>${cards.length}</strong><span>Cards</span></div></div>
+<div class="numbers" data-reveal><div><strong>3-5</strong><span>Players</span></div><div><strong>13+</strong><span>Ages</span></div><div><strong>45</strong><span>Minutes</span></div><div><strong>${cards.length}</strong><span>Cards</span></div></div>
 </section>
 
 <section class="cards-sec paper bleed" aria-labelledby="cards-h">
@@ -158,6 +158,8 @@ pages.find((p) => p.path === "/teachers").description = "How to run Redline with
 const studio = join(root, "..", "_studio", "build.mjs");
 if (existsSync(studio)) execFileSync("node", [studio, join(here, "static")], { stdio: "ignore" });
 cpSync(join(here, "static"), out, { recursive: true });
+// Minecraftia is free for personal use, so it is served on the site but kept out of this repository.
+if (existsSync(join(here, "private-fonts"))) cpSync(join(here, "private-fonts"), join(out, "fonts"), { recursive: true });
 build(site, pages, out, { assets: [{ from: join(here, "og.png"), to: "og.png" }, { from: join(here, "pyworker.js"), to: "pyworker.js" }, { from: join(here, "glue.py"), to: "py/glue.py" },
   ...readdirSync(join(here, "media")).map((f) => ({ from: join(here, "media", f), to: `media/${f}` }))] });
 for (const f of readdirSync(out).filter((x) => x.endsWith(".html"))) {

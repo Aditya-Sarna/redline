@@ -10,3 +10,6 @@ site/node_modules/
 site/.vercel
 site/.env*.local
 dist/
+
+# Minecraftia is free for personal use only; served on the site, not redistributed in this repo
+site/private-fonts/
