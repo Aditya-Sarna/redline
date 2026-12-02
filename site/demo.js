@@ -76,6 +76,7 @@ function draw() {
   $("now").innerHTML = step
     ? `<div class="nowcard">${step.card ? cardHTML(step.card, { tag: "div", small: true }) : ""}</div><div><p class="hl">${headline(step)}</p><ul class="chg-list">${changes(step).map((c) => `<li>${c}</li>`).join("")}</ul></div>`
     : `<div><p class="hl">The table is set.</p><ul class="chg-list"><li>${game.actors.map((a, i) => `Player ${i + 1} is the ${esc(a.title)}`).join("; ")}.</li><li>Every system starts at 0 risk. If the Redline reaches ${LIMIT}, everyone loses.</li></ul></div>`;
+  window.dots?.scan(); // start the Dots art in the card that was just drawn
   const done = at >= game.steps.length;
   $("prev").disabled = at === 0;
   $("next").disabled = done;

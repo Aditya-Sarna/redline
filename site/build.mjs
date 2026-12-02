@@ -48,8 +48,9 @@ const site = {
 .status{min-height:1.5em}.err{color:var(--bad)}
 ${CARD_CSS}
 ${readFileSync(join(here, "theme.css"), "utf8")}
+.finale .btn.primary{background:#fff;color:#111;border-color:#fff}.finale .btn.primary:hover{color:#fff}
 .rl-float{position:fixed;left:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px 8px 12px;font:600 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:0;transform:translateY(12px);transition:opacity .5s var(--out),transform .5s var(--out);pointer-events:none}.rl-float .di{display:inline-block;height:9px}body.scrolled .rl-float{opacity:1;transform:none}
-@media (max-width:640px){.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cardgrid .rcard{font-size:11.5px;padding:0 9px 7px;border-radius:11px}.cardgrid .rcard .ttl{font-size:14px;margin-top:8px}.cardgrid .rcard .band{margin:0 -9px;padding:6px 9px;font-size:9px;gap:5px}.cardgrid .rcard .ic{width:16px;height:16px;font-size:9px}.cardgrid .rcard .fl{font-size:10px}.cardgrid .rcard .foot{font-size:8px}.cardgrid .rcard .track span{width:15px;height:15px}}`,
+@media (max-width:640px){.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cardgrid .rcard{font-size:11.5px;padding:0 10px 8px;border-radius:12px}.cardgrid .rcard .band{margin:0 -10px;padding-left:36px}.cardgrid .rcard .art{height:54px}.cardgrid .rcard .fl{font-size:10px}.cardgrid .rcard .foot{font-size:8px}.cardgrid .rcard .chip{padding:3px 5px 1px}}`,
 };
 
 const pdfRow = (label, base) => {
@@ -82,20 +83,20 @@ const opening = `<section id="opening" class="opening" aria-labelledby="opening-
 const marquee = `<div class="marquee bleed" aria-hidden="true">${[0, 1].map(() => `<div class="track">${titles.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`).join("")}</div>`;
 
 const home = `
-${marquee}
-<section class="sec" aria-labelledby="idea-h">
-<p class="eyebrow" data-reveal><span class="n">01</span> How it plays</p>
-<div class="split">
-<div><h2 id="idea-h" data-reveal>Push ahead or play it safe</h2><p class="statement" data-reveal="1">Each of you runs part of society, from a frontier AI lab to a government. Every risky choice raises the shared <em>Redline</em>. If it hits the top, <em>the whole table loses</em>.</p></div>
-<ul class="moves">
-<li data-reveal="1">${D("pulse", { size: 40, cls: "di", color: "#d62718" })}<div><b>Push ahead</b><p>Play a risky card for big progress. It adds risk to jobs, news, elections or the power grid.</p></div></li>
-<li data-reveal="2">${D("breathe", { size: 40, cls: "di", color: "#2e6b3a" })}<div><b>Play it safe</b><p>Protect a system, slow down, or team up on a joint card. Less progress, less risk.</p></div></li>
-<li data-reveal="3">${D("ripple", { size: 40, cls: "di", color: "#e0621b" })}<div><b>Watch it spread</b><p>When one part of society overflows, the trouble spreads to everything linked to it and the Redline goes up.</p></div></li>
-<li data-reveal="4">${D("heartbeat", { size: 40, cls: "di", color: "#d62718" })}<div><b>Hold the line</b><p>Hit the top and everyone loses, whatever their score. Keep it down and the best score wins.</p></div></li>
-</ul>
-</div>
-<div class="numbers" data-reveal><div><strong>3-5</strong><span>Players</span></div><div><strong>13+</strong><span>Ages</span></div><div><strong>45</strong><span>Minutes</span></div><div><strong>${cards.length}</strong><span>Cards</span></div></div>
+<section class="story" aria-labelledby="idea-h">
+<div class="story-head"><p class="eyebrow" data-reveal><span class="n">01</span> One game, five turns</p>
+<h2 id="idea-h" data-reveal>How a whole table loses</h2>
+<p class="statement" data-reveal="1">Each of you runs part of society, from a frontier AI lab to a government. Every risky choice raises the shared <em>Redline</em>. Here is how one game can go.</p></div>
+<div class="story-vis" aria-hidden="true"><div class="frame"><span data-dots data-pattern="pulse" data-lattice="circle" data-size="240" data-color="#d62718"></span></div><p class="story-count px">01 / 05</p><p class="story-cap"></p></div>
+<ol class="story-steps">
+<li data-step data-pattern="pulse" data-color="#d62718" data-cap="+4 progress · +3 risk"><p class="when">Turn 1</p><h3>The Frontier Lab ships early</h3><p>It plays Ship It Tonight: four progress for the lab, three risk for society. Nobody minds yet. The score looks great.</p></li>
+<li data-step data-pattern="fill" data-value="0.75" data-color="#e0621b" data-cap="Jobs: 3 of 4 risk"><p class="when">Turn 2</p><h3>Jobs start to strain</h3><p>The Platform Company replaces a call centre. Jobs fill up to three of its four risk slots. One more and it overflows.</p></li>
+<li data-step data-pattern="ripple" data-color="#d62718" data-cap="Overflow · Redline 1"><p class="when">Turn 3</p><h3>Jobs overflow</h3><p>A hiring screen tips Jobs over. The Redline rises, and the trouble spreads to everything linked to Jobs: schools, finance and public trust.</p></li>
+<li data-step data-pattern="reaction" data-color="#a8170c" data-cap="Cascade · Redline 4"><p class="when">Turn 4</p><h3>Trust cascades</h3><p>Public Trust is the hub. When it overflows, every system takes a hit at once. Three overflows in one turn. Each player still did something sensible.</p></li>
+<li data-step data-pattern="breathe" data-color="#2e6b3a" data-cap="Hold the line"><p class="when">Your move</p><h3>Push ahead, or protect?</h3><p>Protect a system, slow down, or team up on a joint card. If the Redline reaches ten, the whole table loses, whatever its score.</p></li>
+</ol>
 </section>
+<div class="numbers" data-reveal><div><strong>3-5</strong><span>Players</span></div><div><strong>13+</strong><span>Ages</span></div><div><strong>45</strong><span>Minutes</span></div><div><strong>${cards.length}</strong><span>Cards</span></div></div>
 
 <section class="cards-sec paper bleed" aria-labelledby="cards-h">
 <p class="eyebrow" data-reveal><span class="n">02</span> The cards</p>
@@ -137,14 +138,14 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 <div data-reveal><p class="eyebrow"><span class="n">05</span> For classrooms</p><h2>One lesson, one hour</h2><p>Teaching, one game and a discussion fit into an hour. The <a href="/teachers">teacher's guide</a> covers ages 13 to 23, with four discussion questions that connect the game to real news.</p><a class="btn" href="/teachers">Teacher's guide <span class="arr" aria-hidden="true">→</span></a></div>
 <div data-reveal="1"><p class="eyebrow"><span class="n">06</span> Make your own</p><h2>Your town, your pack</h2><p>Add cards about a topic your group cares about, from climate to your own town. The <a href="/make-your-own">pack guide</a> shows how, and it takes about an afternoon.</p><a class="btn" href="/make-your-own">Pack guide <span class="arr" aria-hidden="true">→</span></a></div>
 </div>
-<p class="wordmark" aria-hidden="true">RED<span class="fill">LINE</span></p>
 </section>
-<div class="rl-float" aria-hidden="true"><span class="di" data-dots data-pattern="progress" data-cols="10" data-rows="1" data-size="9" data-color="#d62718" data-scroll-meter data-value="0"></span><span data-scroll-label>Redline 0 / 10</span></div>
+<section class="finale bleed" aria-label="Redline"><span class="field"><span data-dots data-pattern="wave" data-cols="48" data-rows="14" data-size="300" data-color="#d62718"></span></span><div class="inner"><p class="name" aria-hidden="true">REDLINE</p><p class="sub">Everyone can win. Everyone can lose.</p><p><a class="btn primary" href="#download">Print it tonight</a></p></div></section>
+
 `;
 
 const typeOrder = ["actor", "system", "action", "event", "reference"];
-const gallery = `<h1>All ${cards.length} cards</h1><p class="lead">Every card in the main deck and the Information Integrity expansion, as printed. Cards marked Expansion come from the Information Integrity pack.</p>
-${typeOrder.map((t) => { const cs = cards.filter((c) => c.type === t); return cs.length ? `<h2>${t[0].toUpperCase() + t.slice(1)}s (${cs.length})</h2><div class="cardgrid">${cs.map((c) => cardHTML(c)).join("")}</div>` : ""; }).join("")}`;
+const gallery = `<h1>All ${cards.length} cards</h1><p class="lead">Every card in the main deck and the Information Integrity expansion. Each shows its effects at a glance; the printed cards carry the same rules text. Cards marked Expansion come from the Information Integrity pack.</p>
+${typeOrder.map((t) => { const cs = cards.filter((c) => c.type === t); return cs.length ? `<h2>${t[0].toUpperCase() + t.slice(1)}s (${cs.length})</h2><div class="cardgrid">${cs.map((c) => cardHTML(c, { n: cards.indexOf(c) + 1, total: cards.length })).join("")}</div>` : ""; }).join("")}`;
 
 const pages = [
   { path: "/", title: "Home", description: "Redline is a free print-and-play strategy card game for 3–5 players about how AI risk spreads. Download the cards, read the rules, or watch bots play in your browser.", body: home, lead: opening, bodyClass: "home", scripts: ["/demo.js"] },
