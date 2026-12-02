@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync }
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, esc, hero, installScript, md } from "./sitekit.mjs";
+import { CARD_CSS, cardHTML } from "./cardview.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -34,11 +35,19 @@ const site = {
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
   css: `.facts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.facts span{background:var(--code);border-radius:12px;padding:4px 12px;font-size:15px}
 .meter{display:flex;gap:4px;margin:6px 0}.meter .cell{flex:1;height:16px;border-radius:12px;background:var(--code);border:1px solid var(--line)}.meter .cell.on{background:var(--accent)}.meter .cell.last{border-color:var(--bad);border-width:2px}
-#log{max-height:22em;overflow-y:auto;padding-left:1.4em;font-size:15px;background:var(--code);border-radius:12px;padding:10px 10px 10px 2.2em}#log li.event{font-weight:650}#log li.overflow{color:var(--bad);list-style:none}
+#rl{margin:18px 0 4px}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:8px 40px;margin:18px 0 6px}.board h3{font-size:15px;margin:0 0 6px}
+.board ul{list-style:none;margin:0;padding:0}.board li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.board li.chg{background:#fff6d6}
+.pips{display:flex;gap:4px;flex:none}.pip{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--fg)}.pip.on{background:var(--bad);border-color:var(--bad)}.tag{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted)}
+.pv{font-weight:700;font-size:17px;min-width:2ch;text-align:right}#now{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:20px;align-items:start;margin:22px 0 14px;padding-top:16px;border-top:1px solid var(--fg)}
+@media (max-width:640px){#now{grid-template-columns:1fr}.nowcard{max-width:200px}.nowcard .rcard{aspect-ratio:auto}}#now .hl{font-size:19px;margin:0 0 8px;line-height:1.3}.chg-list{margin:0;padding-left:1.2em}.chg-list li{margin:3px 0}.bad{color:var(--bad)}
+.fan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:760px;margin:44px 0 8px}.fan>*:nth-child(1){transform:rotate(-2deg)}.fan>*:nth-child(3){transform:rotate(2deg)}
+@media (min-width:1100px){.herowrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:48px;align-items:center}.fan{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:60px 0 0}.fan>*:nth-child(3){grid-column:1/3;justify-self:center;width:calc(50% - 9px);margin-top:-40px}}
+@media (max-width:700px){.fan{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}.fan>*{flex:0 0 220px;scroll-snap-align:start;transform:none!important}}
 .lost{color:var(--bad);font-weight:650}.won{color:var(--good);font-weight:650}.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.ctl label{margin:0 0 4px}.ctl select,.ctl input[type=text]{width:auto;min-width:7em}
-.check{display:flex;gap:8px;align-items:center;font-weight:400}.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px 28px}
-.gcard{border-top:1px solid var(--fg);padding:10px 0 4px}.gcard h3{margin:2px 0 6px;font-size:18px;letter-spacing:-.01em}.gcard .t{font-size:12px;letter-spacing:.04em;color:var(--muted)}
-.gcard p{font-size:14px;margin:6px 0}.gcard .fl{font-style:italic;color:var(--muted)}.status{min-height:1.5em}.err{color:var(--bad)}`,
+.check{display:flex;gap:8px;align-items:center;font-weight:400}.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:22px}
+.status{min-height:1.5em}.err{color:var(--bad)}
+${CARD_CSS}
+@media (max-width:640px){.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cardgrid .rcard{font-size:11.5px;padding:0 9px 7px;border-radius:11px}.cardgrid .rcard h3{font-size:14px;margin-top:8px}.cardgrid .rcard .band{margin:0 -9px;padding:6px 9px;font-size:9px;gap:5px}.cardgrid .rcard .ic{width:16px;height:16px;font-size:9px}.cardgrid .rcard .fl{font-size:10px}.cardgrid .rcard .foot{font-size:8px}.cardgrid .rcard .track span{width:15px;height:15px}}`,
 };
 
 const pdfRow = (label, base) => {
@@ -47,10 +56,11 @@ const pdfRow = (label, base) => {
 };
 
 const home = `
-${hero({ title: "Redline", lede: "A card game where everyone can win, and everyone can lose.",
+<div class="herowrap">${hero({ title: "Redline", lede: "A card game where everyone can win, and everyone can lose.",
   sub: "Each of you runs part of society, from a frontier AI lab to a government. Every turn you choose: push ahead and score, or play it safe. Every risky choice raises the shared Redline. When one part of society overflows, the trouble spreads to everything connected to it, and if the Redline hits the top, the whole table loses.",
   facts: [["Players", "3 to 5"], ["Ages", "13 and up"], ["Time", "About 45 minutes"], ["Price", "Free. Print it at home or school"], ["In the box", `${cards.length} cards, a two-page rulebook and a teacher's guide`]],
   actions: [["#download", "Download and print"], ["/rules", "Read the rules"], ["#watch", "Watch a game"]] })}
+<div class="fan">${["Frontier Lab", "Ship It Tonight", "News"].map((t) => cardHTML(cards.find((c) => c.title === t), { tag: "div" })).join("")}</div></div>
 <h2 id="download">Print and play</h2>
 <p class="sub">Print the cards on ordinary paper, cut along the marks and you are ready to play. The ink-saver versions look just as good in black and white.</p>
 <div class="table"><table><thead><tr><th>File</th><th>A4</th><th>A4 ink-saver</th><th>US Letter</th><th>Letter ink-saver</th></tr></thead><tbody>
@@ -67,9 +77,10 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 <p id="status" class="status small muted" role="status" aria-live="polite"></p>
 <p id="err" class="err" role="alert" hidden></p>
 <div id="game" hidden>
-<p id="rl" class="small"></p><div id="meter" class="meter" role="img"></div>
-<ol id="log" aria-label="Game log"></ol>
-<div class="row"><button class="btn" type="button" id="next">Next turn</button><button class="btn" type="button" id="all">Play to the end</button></div>
+<p id="rl"></p><div id="meter" class="meter" role="img"></div>
+<div id="now" aria-live="polite"></div>
+<div class="row"><button class="btn" type="button" id="prev">Previous</button><button class="btn primary" type="button" id="next">Next turn</button><button class="btn" type="button" id="all">Play to the end</button></div>
+<div id="board" class="board"></div>
 <div id="end" aria-live="polite" hidden></div>
 </div>
 </section>
@@ -84,8 +95,8 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 `;
 
 const typeOrder = ["actor", "system", "action", "event", "reference"];
-const gallery = `<h1>All ${cards.length} cards</h1><p class="lead">Every card in the main deck and the Information Integrity expansion, exactly as printed.</p>
-${typeOrder.map((t) => { const cs = cards.filter((c) => c.type === t); return cs.length ? `<h2>${t[0].toUpperCase() + t.slice(1)}s (${cs.length})</h2><div class="cardgrid">${cs.map((c) => `<article class="gcard ${t}"><div class="t">${esc(t)}${c.kind ? ` · ${esc(c.kind)}` : ""}${c.pack_id !== "core" ? " · Information Integrity expansion" : ""}</div><h3>${esc(c.title)}</h3>${c.question ? `<p><strong>${esc(c.question)}</strong></p>` : ""}<p>${esc(c.text)}</p>${c.flavor ? `<p class="fl">${esc(c.flavor)}</p>` : ""}</article>`).join("")}</div>` : ""; }).join("")}`;
+const gallery = `<h1>All ${cards.length} cards</h1><p class="lead">Every card in the main deck and the Information Integrity expansion, as printed. Cards marked Expansion come from the Information Integrity pack.</p>
+${typeOrder.map((t) => { const cs = cards.filter((c) => c.type === t); return cs.length ? `<h2>${t[0].toUpperCase() + t.slice(1)}s (${cs.length})</h2><div class="cardgrid">${cs.map((c) => cardHTML(c)).join("")}</div>` : ""; }).join("")}`;
 
 const pages = [
   { path: "/", title: "Home", description: "Redline is a free print-and-play strategy card game for 3–5 players about how AI risk spreads. Download the cards, read the rules, or watch bots play in your browser.", body: home, scripts: ["/demo.js"] },
