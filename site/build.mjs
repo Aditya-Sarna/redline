@@ -47,7 +47,7 @@ const site = {
 .check{display:flex;gap:8px;align-items:center;font-weight:400}.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:22px}
 .status{min-height:1.5em}.err{color:var(--bad)}
 ${CARD_CSS}
-@media (max-width:640px){.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cardgrid .rcard{font-size:11.5px;padding:0 9px 7px;border-radius:11px}.cardgrid .rcard h3{font-size:14px;margin-top:8px}.cardgrid .rcard .band{margin:0 -9px;padding:6px 9px;font-size:9px;gap:5px}.cardgrid .rcard .ic{width:16px;height:16px;font-size:9px}.cardgrid .rcard .fl{font-size:10px}.cardgrid .rcard .foot{font-size:8px}.cardgrid .rcard .track span{width:15px;height:15px}}`,
+@media (max-width:640px){.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cardgrid .rcard{font-size:11.5px;padding:0 9px 7px;border-radius:11px}.cardgrid .rcard .ttl{font-size:14px;margin-top:8px}.cardgrid .rcard .band{margin:0 -9px;padding:6px 9px;font-size:9px;gap:5px}.cardgrid .rcard .ic{width:16px;height:16px;font-size:9px}.cardgrid .rcard .fl{font-size:10px}.cardgrid .rcard .foot{font-size:8px}.cardgrid .rcard .track span{width:15px;height:15px}}`,
 };
 
 const pdfRow = (label, base) => {
@@ -60,7 +60,7 @@ const home = `
   sub: "Each of you runs part of society, from a frontier AI lab to a government. Every turn you choose: push ahead and score, or play it safe. Every risky choice raises the shared Redline. When one part of society overflows, the trouble spreads to everything connected to it, and if the Redline hits the top, the whole table loses.",
   facts: [["Players", "3 to 5"], ["Ages", "13 and up"], ["Time", "About 45 minutes"], ["Price", "Free. Print it at home or school"], ["In the box", `${cards.length} cards, a two-page rulebook and a teacher's guide`]],
   actions: [["#download", "Download and print"], ["/rules", "Read the rules"], ["#watch", "Watch a game"]] })}
-<div class="fan">${["Frontier Lab", "Ship It Tonight", "News"].map((t) => cardHTML(cards.find((c) => c.title === t), { tag: "div" })).join("")}</div></div>
+<div class="fan">${["Frontier Lab", "Ship It Tonight", "News"].map((t) => cardHTML(cards.find((c) => c.title === t), { tag: "div", title: "p" })).join("")}</div></div>
 <h2 id="download">Print and play</h2>
 <p class="sub">Print the cards on ordinary paper, cut along the marks and you are ready to play. The ink-saver versions look just as good in black and white.</p>
 <div class="table"><table><thead><tr><th>File</th><th>A4</th><th>A4 ink-saver</th><th>US Letter</th><th>Letter ink-saver</th></tr></thead><tbody>
