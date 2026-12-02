@@ -23,7 +23,11 @@ from .schema import Card, Effect
 LOSE_AT = 10
 ROUNDS = 6
 HAND = 5
-Policy = Literal["selfish", "cautious", "random"]
+Policy = Literal["selfish", "cautious", "random", "cooperative"]
+
+# Player mixes for simulations. "classic" is the original bot pool; "table" is closer to a real table:
+# most people cooperate some of the time, a few chase their own score.
+MIXES = {"classic": ("selfish", "cautious", "random"), "table": ("cooperative", "cooperative", "cautious", "selfish", "random")}
 
 
 @dataclass
@@ -72,7 +76,7 @@ class Result:
 
 class Game:
     def __init__(self, deck: Deck, n_players: int = 4, seed: int | None = None,
-                 policies: list[Policy] | None = None, verbose: bool = False):
+                 policies: list[Policy] | None = None, verbose: bool = False, mix: str = "classic"):
         if not 3 <= n_players <= 5:
             raise ValueError("Redline is for 3-5 players")
         self.deck = deck
@@ -93,7 +97,7 @@ class Game:
         self.rush_in_amber = 0
         actors = deck.of("actor")[:]
         self.rng.shuffle(actors)
-        policies = policies or [self.rng.choice(["selfish", "cautious", "random"]) for _ in range(n_players)]
+        policies = policies or [self.rng.choice(list(MIXES[mix])) for _ in range(n_players)]
         self.players = [Player(i, actors[i % len(actors)], policies[i]) for i in range(n_players)]
         self.actions = deck.of("action")[:]
         self.rng.shuffle(self.actions)
@@ -104,6 +108,9 @@ class Game:
             for _ in range(HAND):
                 self._draw(p)
         self.first = 0
+        self.forced: dict[int, Card] = {}
+        self.leader_r4: int | None = None
+        self.rounds_played = 0
 
     # ----------------------------------------------------------------- basics
     @property
@@ -216,7 +223,12 @@ class Game:
             self.cascades.append(chain)
 
     # ------------------------------------------------------------------ bots
+    def _pressure(self) -> float:
+        return max(self.risk[s] / self.cap[s] for s in self.order)
+
     def _willing(self, p: Player, cost: int) -> bool:
+        if p.policy == "cooperative":
+            return self.redline >= 2 or self._pressure() >= 0.5 or self.rng.random() < 0.7
         if p.policy == "random":
             return self.rng.random() < 0.5
         if p.policy == "cautious":
@@ -232,9 +244,19 @@ class Game:
         return g
 
     def _pick(self, p: Player) -> Card:
+        if p.idx in self.forced and self.forced[p.idx] in p.hand:
+            return self.forced.pop(p.idx)
         if p.policy == "random":
             return self.rng.choice(p.hand)
         danger = self.redline >= 4 or any(self.risk[s] >= self.cap[s] for s in self.order)
+        if p.policy == "cooperative":
+            # Protect or team up when society is under pressure; otherwise build rather than rush.
+            if self.redline >= 3 or self._pressure() >= 0.66:
+                safe = [c for c in p.hand if c.kind in ("protect", "joint")]
+                if safe:
+                    return max(safe, key=lambda c: (c.kind == "joint", self._gain(p, c), self.rng.random()))
+            calm = [c for c in p.hand if c.kind != "rush"] or p.hand
+            return max(calm, key=lambda c: (self._gain(p, c), self.rng.random()))
         if p.policy == "cautious" and danger:
             safe = [c for c in p.hand if c.kind in ("protect", "joint")]
             if safe:
@@ -250,8 +272,10 @@ class Game:
         if p.power == "draw_two_keep_one":
             self._draw(p)
             self._draw(p)
-            if len(p.hand) > 1:
-                worst = min(p.hand, key=lambda c: self._gain(p, c))
+            keep = self.forced.get(p.idx)
+            spare = [c for c in p.hand if c is not keep]
+            if len(p.hand) > 1 and spare:
+                worst = min(spare, key=lambda c: self._gain(p, c))
                 p.hand.remove(worst)
                 self.discard.append(worst)
         else:
@@ -299,15 +323,19 @@ class Game:
             self.log(f"Event: {ev.title}")
         self.apply(ev.effects, self.players[self.first], ev)
 
-    def run(self) -> Result:
-        leader_r4 = None
-        rounds = 0
+    def steps(self):
+        """The game, one turn at a time: yields each player just before their turn. A caller can choose that
+        player's card by putting it in ``self.forced[player.idx]`` before resuming (used to play in the browser)."""
+        self.leader_r4 = None
+        self.rounds_played = 0
         for rnd in range(1, ROUNDS + 1):
-            rounds = rnd
+            self.rounds_played = rnd
             for k in range(len(self.players)):
                 if self.over:
                     break
-                self.play_turn(self.players[(self.first + k) % len(self.players)])
+                p = self.players[(self.first + k) % len(self.players)]
+                yield p
+                self.play_turn(p)
             if not self.over:
                 self.play_event()
             if rnd == 3:
@@ -315,15 +343,22 @@ class Game:
                 for p in self.players:
                     p.led_round3 = p.progress == top
             if rnd == 4:
-                leader_r4 = max(self.players, key=lambda p: p.progress).idx
+                self.leader_r4 = max(self.players, key=lambda p: p.progress).idx
             self.first = (self.first + 1) % len(self.players)
             if self.over:
                 break
+
+    def result(self) -> Result:
         scores = [p.progress + (p.actor.actor.goal_bonus if self.goal_met(p) else 0) for p in self.players]
         winner = None if self.over else max(range(len(scores)), key=lambda i: (scores[i], -self.players[i].risk_added))
-        return Result(self.over, self.redline, rounds, winner,
+        return Result(self.over, self.redline, self.rounds_played, winner,
                       self.players[winner].actor.title if winner is not None else None, scores,
-                      self.overflows, self.cascades, leader_r4, self.rush_in_amber, self.log.lines)
+                      self.overflows, self.cascades, self.leader_r4, self.rush_in_amber, self.log.lines)
+
+    def run(self) -> Result:
+        for _ in self.steps():
+            pass
+        return self.result()
 
     def goal_met(self, p: Player) -> bool:
         g = p.goal
@@ -342,13 +377,13 @@ class Game:
         return False
 
 
-def smoke(deck: Deck, games: int = 2000, players: tuple[int, ...] = (3, 4, 5), seed: int = 1) -> dict:
+def smoke(deck: Deck, games: int = 2000, players: tuple[int, ...] = (3, 4, 5), seed: int = 1, mix: str = "classic") -> dict:
     """Play many bot games and summarise. A sanity check, not a balance verdict."""
     rng = random.Random(seed)
     res = []
     for g in range(games):
         n = players[g % len(players)]
-        res.append(Game(deck, n, seed=rng.randrange(1 << 30)).run())
+        res.append(Game(deck, n, seed=rng.randrange(1 << 30), mix=mix).run())
     lost = [r for r in res if r.lost]
     survived = [r for r in res if not r.lost]
     wins = Counter(r.winner_actor for r in survived)

@@ -59,19 +59,27 @@ note, and a balance value per Action kind.
 rules sheet. It settles rules questions and lets CI prove every card is playable. Its
 bot games are a smoke test only: humans negotiate, bots do not.
 
-## Current numbers (bot smoke test, 4,000 games, core deck)
+## Current numbers (bot simulations, 4,000 games each, core deck)
 
-| Measure | Bots | Design target (people) |
-| --- | --- | --- |
-| World loses | 62% | 30–50% |
-| Highest single-Actor win share | 27% | 35% or less |
-| Games with a cascade of 2+ Systems | 77% | 60% or more |
-| Leader after round 4 goes on to win | 70% | under 70% |
+Two kinds of computer table. **Classic** bots chase their own score or play at random and only grudgingly help.
+**Table** bots are closer to a real group: most cooperate some of the time (they protect systems under pressure
+and join Joint cards), a few chase their own score. Real tables should land somewhere between the two.
 
-The bots never coordinate and help with Joint cards only grudgingly, so real tables
-should lose less often. Playtests decide. During tuning, the overflow rule changed from
-"reset to Capacity" (88% bot losses) to "reset to the R mark", which is half Capacity
-(62%). See [`docs/design-notes.md`](docs/design-notes.md).
+| Measure | Classic bots | Table bots | Design target (people) |
+| --- | --- | --- | --- |
+| World loses | 62% | 20% | 30–50% |
+| Highest single-Actor win share | 27% | 25% | 35% or less |
+| Games with a cascade of 2+ Systems | 77% | 31% | 60% or more |
+| Leader after round 4 goes on to win | 70% | 76% | under 70% |
+
+What this says: the loss rate brackets the target, and no Actor dominates. Two things are still open and need
+people to settle: whether cooperative tables see enough cascades, and whether the round-4 leader wins too often
+(both bot tables are at or above the 70% line). Changing overflow resets moves the loss rate but not the leader
+effect, so the likely fix is a catch-up rule, to be tested in playtests rather than tuned to bots. During earlier
+tuning the overflow rule changed from "reset to Capacity" (88% classic losses) to "reset to the R mark", which is
+half Capacity (62%). See [`docs/design-notes.md`](docs/design-notes.md).
+
+Reproduce: `uv run python -c "from redline.engine import smoke; from redline.packs import load_deck; print(smoke(load_deck(['core']), games=4000, mix='table'))"`
 
 ## Website
 

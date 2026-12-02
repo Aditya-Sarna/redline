@@ -27,3 +27,18 @@ def test_snapshots_chain_and_match_engine():
                 deck = load_deck(["core", "information-integrity"] if expansion else ["core"])
                 r = Game(deck, players, seed=seed).run()  # same seed, no recorder: identical game
                 assert (r.lost, r.redline, r.scores) == (g["lost"], g["redline"], g["scores"])
+
+
+def test_play_against_bots_runs_to_the_end_with_the_chosen_cards():
+    for seed in (2, 9, 31):
+        s = json.loads(glue.hstart(json.dumps({"players": 4, "seed": seed})))
+        chosen, moves = [], 0
+        while not s["over"]:
+            assert s["hand"], "the human always has cards to choose from"
+            pick = len(s["hand"]) - 1
+            chosen.append(s["hand"][pick]["title"])
+            s = json.loads(glue.hplay(json.dumps({"sid": s["sid"], "card": pick})))
+            moves += 1
+            played = [st["card"]["title"] for st in s["steps"] if st["kind"] == "turn" and st["who"] == 0]
+            assert played[:1] == chosen[-1:], "your chosen card is the one you play"
+        assert moves >= 1 and "scores" in s and len(s["scores"]) == 4

@@ -30,7 +30,7 @@ const kb = (f) => `${Math.max(1, Math.round(statSync(join(out, "downloads", f)).
 
 const site = {
   brandIcon: '<span data-dots data-pattern="pulse" data-lattice="circle" data-size="20" data-color="#d62718"></span>', name: "Redline", tagline: "a card game where everyone can win, and everyone can lose", url: "https://redline-cardgame.vercel.app", repo: "https://github.com/Aditya-Sarna/redline", color: "#c0392b",
-  nav: [{ href: "/", label: "Home" }, { href: "/#download", label: "Download" }, { href: "/rules", label: "Rules" }, { href: "/cards", label: "Cards" }, { href: "/#watch", label: "Watch a game" }, { href: "/teachers", label: "For teachers" }],
+  nav: [{ href: "/", label: "Home" }, { href: "/#download", label: "Download" }, { href: "/rules", label: "Rules" }, { href: "/cards", label: "Cards" }, { href: "/#watch", label: "Play" }, { href: "/teachers", label: "For teachers" }],
   footer: "Redline · Free to print and share (CC BY-SA 4.0)",
   csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true, media: true },
   css: `.facts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.facts span{background:var(--code);border-radius:12px;padding:4px 12px;font-size:15px}
@@ -73,7 +73,7 @@ const opening = `<section id="opening" class="opening" aria-labelledby="opening-
 <div class="title">
 <h1 id="opening-h" class="mega" aria-label="Redline">${letters("REDLINE")}</h1>
 <p class="kicker">A card game where everyone can win,<br>and everyone can lose.</p>
-<div class="cta"><a class="btn primary" href="#download">${D("pulse", { color: "#ffffff" })}Download and print</a><a class="btn" href="#watch">Watch a game <span class="arr" aria-hidden="true">→</span></a></div>
+<div class="cta"><a class="btn primary" href="#download">${D("pulse", { color: "#ffffff" })}Download and print</a><a class="btn" href="#watch">Play in your browser <span class="arr" aria-hidden="true">→</span></a></div>
 <p class="meterline">${D("bounce", { size: 18, lattice: "capsule" })}<span>Scroll</span></p>
 </div>
 <p class="corner bl">Free print-and-play<br>3-5 players · 13+ · 45 min</p>
@@ -115,10 +115,27 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 </section>
 
 <section id="watch" class="night bleed" aria-labelledby="bots-h">
-<p class="eyebrow" data-reveal><span class="n">04</span> Watch a game</p>
-<h2 id="bots-h" data-reveal>Deal a game in your browser</h2>
-<p class="sub" data-reveal>Computer players run on the real rules. Step through it turn by turn and see what every card does. Type a game number to replay the same game.</p>
-<div class="ctl" data-reveal><div><label for="players">Players</label><select id="players"><option>3</option><option selected>4</option><option>5</option></select></div>
+<p class="eyebrow" data-reveal><span class="n">04</span> Play in your browser</p>
+<h2 id="bots-h" data-reveal>Take a seat, or watch</h2>
+<p class="sub" data-reveal>Computer players run on the real rules. Play one seat yourself against them, or watch a whole game turn by turn and see what every card does.</p>
+<div class="modes-switch" data-reveal><button class="btn small" type="button" data-mode="play" aria-pressed="true">Play yourself</button><button class="btn small" type="button" data-mode="watch" aria-pressed="false">Watch the bots</button></div>
+<div id="play-pane">
+<div class="ctl"><div><label for="pplayers">Players</label><select id="pplayers"><option>3</option><option selected>4</option><option>5</option></select></div>
+<label class="check"><input type="checkbox" id="pexpansion"> Include the Information Integrity expansion</label>
+<button class="btn primary" type="button" id="pdeal">${D("spinner", { color: "#111110" })}Start a game</button></div>
+<p id="pstatus" class="status small muted" role="status" aria-live="polite"></p>
+<p id="perr" class="err" role="alert" hidden></p>
+<div id="pgame" hidden>
+<div class="pyou"><div class="pactor" id="pactor"></div><div><p class="hl" id="pturn"></p><p id="pgoal" class="small muted"></p><p id="prl"></p><div id="pmeter" class="meter" role="img"></div></div></div>
+<div id="phand" class="phand" aria-label="Your hand"></div>
+<div id="pend" aria-live="polite" hidden></div>
+<h3 class="ph">What just happened</h3>
+<ol id="plog" class="plog" aria-live="polite"></ol>
+<div id="pboard" class="board"></div>
+</div>
+</div>
+<div id="watch-pane" hidden>
+<div class="ctl"><div><label for="players">Players</label><select id="players"><option>3</option><option selected>4</option><option>5</option></select></div>
 <div><label for="seed">Game number (optional)</label><input type="text" id="seed" inputmode="numeric" placeholder="random"></div>
 <label class="check"><input type="checkbox" id="expansion"> Include the Information Integrity expansion</label>
 <button class="btn primary" type="button" id="deal">${D("spinner", { color: "#111110" })}Deal a game</button></div>
@@ -130,6 +147,7 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 <div class="row"><button class="btn" type="button" id="prev">Previous</button><button class="btn primary" type="button" id="next">Next turn</button><button class="btn" type="button" id="all">Play to the end</button></div>
 <div id="board" class="board"></div>
 <div id="end" aria-live="polite" hidden></div>
+</div>
 </div>
 </section>
 
