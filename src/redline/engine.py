@@ -23,6 +23,9 @@ from .schema import Card, Effect
 LOSE_AT = 10
 ROUNDS = 6
 HAND = 5
+COMEBACK_FROM = 3  # from this round, a player who is behind gains extra Progress for careful play
+COMEBACK = 2
+START_RISK = 1  # every System starts with this much Risk
 Policy = Literal["selfish", "cautious", "random", "cooperative"]
 
 # Player mixes for simulations. "classic" is the original bot pool; "table" is closer to a real table:
@@ -90,7 +93,7 @@ class Game:
         self.cap = {s: c.system.capacity for s, c in sys_cards.items()}
         self.reset = {s: c.system.reset_to for s, c in sys_cards.items()}
         self.links = {s: list(c.system.links) for s, c in sys_cards.items()}
-        self.risk = dict.fromkeys(self.order, 0)
+        self.risk = dict.fromkeys(self.order, START_RISK)
         self.redline = 0
         self.overflows: Counter = Counter()
         self.cascades: list[int] = []
@@ -235,12 +238,24 @@ class Game:
             return self.redline >= 3 or max(self.risk[s] / self.cap[s] for s in self.order) >= 0.75
         return self.redline >= 7
 
+    def _behind(self, p: Player) -> bool:
+        return self.rounds_played >= COMEBACK_FROM and p.progress < max(q.progress for q in self.players)
+
+    def _comeback(self, p: Player, behind: bool, card: Card) -> None:
+        """Careful comeback: behind at the start of your turn, and your Protect or Joint card worked."""
+        if behind and not self.over and card.kind in ("protect", "joint"):
+            p.progress += COMEBACK
+            if self.verbose:
+                self.log(f"  careful comeback: P{p.idx} +{COMEBACK} Progress")
+
     def _gain(self, p: Player, c: Card) -> float:
         g = sum(e.progress for e in c.effects if e.progress is not None)
         if c.kind == "rush" and p.power == "rush_bonus":
             g += 1
         if c.kind == "joint":
             g += 0.5
+        if c.kind in ("protect", "joint") and self._behind(p):
+            g += COMEBACK
         return g
 
     def _pick(self, p: Player) -> Card:
@@ -282,6 +297,7 @@ class Game:
             self._draw(p)
         if not p.hand:
             return
+        behind = self._behind(p)
         card = self._pick(p)
         p.hand.remove(card)
         p.kinds_played.add(card.kind or "")
@@ -299,12 +315,14 @@ class Game:
                     self.discard.append(give)
                     q.progress += 1
                 self.apply(card.effects, p, card)
+                self._comeback(p, behind, card)
             elif self.verbose:
                 self.log("  not enough helpers")
         else:
             self.apply(card.effects, p, card)
             if card.kind == "rush" and p.power == "rush_bonus":
                 p.progress += 1
+            self._comeback(p, behind, card)
         self.discard.append(card)
 
     def play_event(self) -> None:

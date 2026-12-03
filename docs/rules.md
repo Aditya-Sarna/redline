@@ -11,7 +11,7 @@ Each of you leads part of a world that is adopting AI. You want **Progress** for
 
 ## Setup
 
-1. Lay out the 7 ring Systems in a circle in this order: Elections, News, Schools, Jobs, Finance, Health, Infrastructure. Put **Public Trust** in the middle. Each ring System is linked to the Systems next to it, and all of them are linked to Public Trust.
+1. Lay out the 7 ring Systems in a circle in this order: Elections, News, Schools, Jobs, Finance, Health, Infrastructure. Put **Public Trust** in the middle. Put **1 Risk on every System**: the world is never risk-free. Each ring System is linked to the Systems next to it, and all of them are linked to Public Trust.
 2. Put the Redline marker on 0 (use the Redline Track reference card).
 3. Shuffle the Actors and deal 1 to each player, face up. Read your Power and Goal aloud.
 4. Shuffle the Actions and deal 5 to each player. Shuffle the Events face down.
@@ -51,6 +51,8 @@ If that makes another System overflow, it overflows too, and so on. Resolve one 
 | **Joint** | A shared effort. Other players must help (below). |
 
 **Joint cards.** When you play a Joint card, ask the table for help. Each helper discards 1 card from their hand. You need **1 helper in a 3-player game, 2 helpers with 4–5 players**, or **every other player** if the card says so. If enough people help, the effect happens and **each helper gains 1 Progress**. If not, nobody discards and the card has no effect.
+
+**Careful comeback.** From round 3 on, if you have less Progress than the leader at the start of your turn and you play a **Protect** card, or a **Joint** card that works, gain **2 extra Progress**.
 
 Talk is allowed. Promises are allowed. Breaking promises is allowed too. Just remember that everyone remembers.
 

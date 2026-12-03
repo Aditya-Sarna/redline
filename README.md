@@ -67,17 +67,16 @@ and join Joint cards), a few chase their own score. Real tables should land some
 
 | Measure | Classic bots | Table bots | Design target (people) |
 | --- | --- | --- | --- |
-| World loses | 62% | 20% | 30–50% |
-| Highest single-Actor win share | 27% | 25% | 35% or less |
-| Games with a cascade of 2+ Systems | 77% | 31% | 60% or more |
-| Leader after round 4 goes on to win | 70% | 76% | under 70% |
+| World loses | 59% | 19% | 30–50% |
+| Highest single-Actor win share | 25% | 25% | 35% or less |
+| Games with a cascade of 2+ Systems | 75% | 31% | 60% or more |
+| Leader after round 4 goes on to win | 61% | 69% | under 70% |
 
-What this says: the loss rate brackets the target, and no Actor dominates. Two things are still open and need
-people to settle: whether cooperative tables see enough cascades, and whether the round-4 leader wins too often
-(both bot tables are at or above the 70% line). Changing overflow resets moves the loss rate but not the leader
-effect, so the likely fix is a catch-up rule, to be tested in playtests rather than tuned to bots. During earlier
-tuning the overflow rule changed from "reset to Capacity" (88% classic losses) to "reset to the R mark", which is
-half Capacity (62%). See [`docs/design-notes.md`](docs/design-notes.md).
+What this says: the two kinds of bot table sit either side of the loss target, no Actor dominates, and the round-4
+leader no longer wins too often. That last number was 70% and 76% before two rule changes: the **careful comeback**
+(players who are behind gain 2 extra Progress for Protect and for Joint cards that work, from round 3) and **1 Risk on
+every System at the start**, which keeps the game as hard as it was. Whether cooperative tables see enough cascades
+still needs people to settle. See [`docs/design-notes.md`](docs/design-notes.md).
 
 Reproduce: `uv run python -c "from redline.engine import smoke; from redline.packs import load_deck; print(smoke(load_deck(['core']), games=4000, mix='table'))"`
 

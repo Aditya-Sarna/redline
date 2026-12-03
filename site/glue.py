@@ -4,7 +4,7 @@ import itertools
 import json
 import random
 
-from redline.engine import Game, smoke
+from redline.engine import START_RISK, Game, smoke
 from redline.packs import card_text, load_deck
 
 _DECKS = {}
@@ -78,7 +78,7 @@ def play(args):
     return json.dumps({"seed": seed, "players": players, "lost": r.lost, "redline": r.redline, "rounds": r.rounds_played,
                        "scores": r.scores, "winner": r.winner, "winner_actor": r.winner_actor,
                        "actors": [_card(p.actor, deck) for p in g.players], "systems": systems, "steps": g.record,
-                       "overflows": dict(r.overflows), "start": {"progress": [0] * players, "risk": dict.fromkeys(g.order, 0), "redline": 0}})
+                       "overflows": dict(r.overflows), "start": {"progress": [0] * players, "risk": dict.fromkeys(g.order, START_RISK), "redline": 0}})
 
 
 def many(args):
@@ -134,7 +134,7 @@ def hstart(args):
     systems = [{"id": s, "name": deck.system_name(s), "cap": g.cap[s], "reset": g.reset[s], "hub": s == g.order[-1],
                 "links": [deck.system_name(x) for x in g.links[s]]} for s in g.order]
     head = {"seed": seed, "players": players, "actors": [_card(p.actor, deck) for p in g.players], "systems": systems,
-            "start": {"progress": [0] * players, "risk": dict.fromkeys(g.order, 0), "redline": 0}}
+            "start": {"progress": [0] * players, "risk": dict.fromkeys(g.order, START_RISK), "redline": 0}}
     return json.dumps({**head, **json.loads(_state(sid, g))})
 
 

@@ -29,4 +29,7 @@ value = Progress − 0.75 × Risk added + 1.5 × Risk removed (+ adjustments for
 | Reset to 0 | 31% | Cascades lose their sting; too forgiving for bots, so too easy for people |
 | Civil Society goal "2 or fewer overflows" → "3 or fewer different Systems overflow" | — | The goal was almost never met (13% win share); now 16% |
 
-The target loss rate for people is 30–50%. The bots are worse cooperators than people, so 62% for bots is expected to land in range. Revisit after playtest round 2.
+| **Careful comeback**: behind from round 3, +2 Progress for Protect or a Joint card that works | 44% | The round-4 leader won too often (70% classic bots, 76% table bots). Now 65% and 69%, and careful play is rewarded. But the game got too easy (table bots lost only 10%) |
+| **Start with 1 Risk on every System** | **59%** | Restores the challenge (table bots 19%) and keeps the fix: the leader now wins 61% and 69% |
+
+The target loss rate for people is 30–50%. The bots are worse cooperators than people, so 59% for classic bots and 19% for cooperative ones is expected to land in range. Revisit after playtest round 2.

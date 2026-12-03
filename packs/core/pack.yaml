@@ -347,9 +347,9 @@ cards:
     type: reference
     title: Your Turn
     text: >-
-      1. Draw 1 card. 2. Play 1 Action: gain its Progress, add its Risk.
-      3. Resolve any overflows. After everyone has played, reveal 1 Event.
-      Play 6 rounds.
+      1. Draw 1. 2. Play 1 Action. 3. Resolve overflows. Then 1 Event.
+      6 rounds. From round 3, if behind: +2 Progress for Protect,
+      or for a Joint that works.
   - id: ref-cascade
     type: reference
     title: Overflow and Cascade
