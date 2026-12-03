@@ -1,5 +1,5 @@
-// Page motion for the Redline site: the 5-second opening, scroll reveals, and Dots Engine bits tied to the page.
-const INTRO = 5; // seconds of video before the title
+// Page motion for the Redline site: the 2-second opening, scroll reveals, and Dots Engine bits tied to the page.
+const INTRO = 2; // seconds: the animation plays once
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dots = () => window.dots;
 const whenDots = (fn) => (window.dots ? fn() : document.addEventListener("dots:ready", fn, { once: true }));
@@ -8,35 +8,36 @@ const whenDots = (fn) => (window.dots ? fn() : document.addEventListener("dots:r
 const op = document.getElementById("opening");
 if (op) {
   op.classList.add("js");
-  const video = op.querySelector("video");
+  const anim = op.querySelector(".anim");
   const ring = op.querySelector(".skip-intro [data-dots]");
-
+  let raf = 0;
   const finish = () => {
     if (op.classList.contains("titled")) return;
+    cancelAnimationFrame(raf);
     op.classList.add("titled");
     document.body.classList.add("titled");
     document.body.classList.remove("intro");
-    video?.pause();
     whenDots(() => dots().scan());
   };
-
-  if (!video) {
+  if (!anim) {
     finish();
   } else {
     document.body.classList.add("intro");
-    const tick = () => {
-      const t = video.currentTime;
-      if (ring) whenDots(() => dots().set(ring, { value: Math.min(1, t / INTRO) }));
-      if (t >= INTRO - 0.05) finish();
-    };
-    video.addEventListener("timeupdate", tick);
-    video.addEventListener("ended", finish);
-    video.muted = true;
-    const tryPlay = () => video.play().then(() => op.classList.remove("blocked")).catch(() => op.classList.add("blocked"));
-    tryPlay();
-    op.querySelector(".play-intro")?.addEventListener("click", tryPlay);
-    // A stalled download never traps anyone: if nothing has played after 12s, show the title.
-    setTimeout(() => { if (video.currentTime === 0) finish(); }, 12000);
+    // The still frame paints first; the animated image (it plays once) loads after the page.
+    anim.addEventListener("load", () => {
+      op.classList.add("playing");
+      const t0 = performance.now();
+      const tick = (now) => {
+        const t = (now - t0) / 1000;
+        if (ring) whenDots(() => dots().set(ring, { value: Math.min(1, t / INTRO) }));
+        if (t >= INTRO) finish(); else raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { once: true });
+    anim.addEventListener("error", finish, { once: true });
+    const load = () => { anim.src = anim.dataset.src; };
+    if (document.readyState === "complete") load(); else addEventListener("load", load, { once: true });
+    setTimeout(() => { if (!op.classList.contains("playing")) finish(); }, 12000); // a slow download never traps anyone
     op.querySelector(".skip-intro")?.addEventListener("click", finish);
     addEventListener("keydown", (e) => { if (e.key === "Escape") finish(); });
   }

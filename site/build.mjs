@@ -32,7 +32,7 @@ const site = {
   brandIcon: '<span data-dots data-pattern="pulse" data-lattice="circle" data-size="20" data-color="#d62718"></span>', name: "Redline", tagline: "a card game where everyone can win, and everyone can lose", url: "https://redline-cardgame.vercel.app", repo: "https://github.com/Aditya-Sarna/redline", color: "#c0392b",
   nav: [{ href: "/", label: "Home" }, { href: "/#download", label: "Download" }, { href: "/rules", label: "Rules" }, { href: "/cards", label: "Cards" }, { href: "/#watch", label: "Play" }, { href: "/teachers", label: "For teachers" }],
   footer: "Redline · Free to print and share (CC BY-SA 4.0)",
-  csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true, media: true },
+  csp: { script: ["https://cdn.jsdelivr.net"], connect: ["https://cdn.jsdelivr.net"], wasm: true, worker: true },
   css: `.facts{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 18px}.facts span{background:var(--code);border-radius:12px;padding:4px 12px;font-size:15px}
 .meter{display:flex;gap:4px;margin:6px 0}.meter .cell{flex:1;height:16px;border-radius:12px;background:var(--code);border:1px solid var(--line)}.meter .cell.on{background:var(--accent)}.meter .cell.last{border-color:var(--bad);border-width:2px}
 #rl{margin:18px 0 4px}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:8px 40px;margin:18px 0 6px}.board h3{font-size:15px;margin:0 0 6px}
@@ -65,10 +65,10 @@ const titles = cards.filter((c) => c.type === "action" || c.type === "event").ma
 
 const opening = `<section id="opening" class="opening" aria-labelledby="opening-h">
 <div class="reel">
-<video aria-hidden="true" muted playsinline autoplay preload="auto" poster="/media/opening-first.webp" src="/media/opening-720.mp4"></video>
-<img class="last" src="/media/opening-last.webp" srcset="/media/opening-last-640.webp 640w, /media/opening-last.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high">
+<img class="first" src="/media/opening-first.webp" srcset="/media/opening-first-640.webp 640w, /media/opening-first.webp 1280w" sizes="100vw" alt="" width="1280" height="720" fetchpriority="high">
+<img class="anim" data-src="/media/opening.webp" alt="" width="1280" height="720" decoding="async">
+<img class="last" src="/media/opening-last.webp" srcset="/media/opening-last-640.webp 640w, /media/opening-last.webp 1280w" sizes="100vw" alt="" width="1280" height="720" loading="lazy">
 </div>
-<button class="play-intro" type="button" aria-label="Play the intro film">Play</button>
 <button class="skip-intro" type="button" aria-label="Skip the intro">${D("progressRing", { size: 52, color: "#d62718" })}<span class="t">SKIP</span></button>
 <div class="title">
 <h1 id="opening-h" class="mega" aria-label="Redline">${letters("REDLINE")}</h1>
