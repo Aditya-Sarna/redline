@@ -249,17 +249,26 @@ html.reveal-on .story-steps li.on{opacity:1;transform:none}
 /* Ending: everyone in one queue at the rope; the name is painted on the floor in front of them.
    The film's background drifts a little in brightness, so instead of matching one colour its edges fade out, and the
    page eases from white into the film's own grey-white above it: no seam anywhere. */
-.finale.end{position:relative;display:block;place-items:normal;min-height:0;color:var(--ink);padding:72px 0 88px;background:linear-gradient(#fff,#f2f4f6 200px)}
+.finale.end{position:relative;display:block;place-items:normal;min-height:0;color:var(--ink);padding:56px 0 88px;background:linear-gradient(#fff,#f2f4f6 200px)}
 .finale.end .film{position:relative;width:100%;max-width:1600px;margin:0 auto;aspect-ratio:16/9;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 5%,#000 90%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 5%,#000 90%,transparent);mask-composite:intersect}
 .finale.end video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.finale.end .endnav{position:absolute;left:0;right:0;top:calc(72px + min(100vw,1600px) * .012);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;padding:0 16px;font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em}
-.finale.end .endnav a{color:var(--ink);text-decoration:none;padding:8px 2px 6px;border-bottom:2px solid transparent;transition:color .3s,border-color .3s}
-.finale.end .endnav a:hover,.finale.end .endnav a:focus-visible{color:var(--red);border-bottom-color:var(--red)}
+/* The menu: one vertical tag pinned on each person in the queue (--x is that person's centre in the film) */
+.finale.end .scene{position:relative;max-width:1600px;margin:0 auto;--c:0}
+.finale.end .endnav{position:absolute;inset:0;z-index:2;pointer-events:none}
+.finale.end .endnav a{pointer-events:auto;position:absolute;top:27%;left:calc((var(--x) - var(--c)) / (1 - 2 * var(--c)) * 100%);transform:translateX(-50%);
+  writing-mode:vertical-rl;text-orientation:mixed;font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em;white-space:nowrap;
+  color:#fff;background:var(--red);padding:12px 6px 10px 5px;border-radius:999px;text-decoration:none;box-shadow:0 4px 12px rgba(17,17,16,.18);transition:background .3s,transform .3s var(--out)}
+.finale.end .endnav a:hover,.finale.end .endnav a:focus-visible{background:var(--ink);transform:translateX(-50%) translateY(-6px)}
+.finale.end .endnav a:nth-child(1){--x:.163}.finale.end .endnav a:nth-child(2){--x:.293}.finale.end .endnav a:nth-child(3){--x:.418}
+.finale.end .endnav a:nth-child(4){--x:.527}.finale.end .endnav a:nth-child(5){--x:.637}.finale.end .endnav a:nth-child(6){--x:.766}
+.finale.end .endnav a:nth-child(7){--x:.875}
+@media (max-width:700px){.finale.end .scene{--c:.125}.finale.end .endnav a{font-size:9px;padding:9px 4px 8px 3px;top:22%}
+  .finale.end .endnav a:nth-child(1),.finale.end .endnav a:nth-child(7){display:none}}
 .finale.end .inner{padding:0 16px;margin-top:-2.5vw}
 .finale.end .name{background:none;box-shadow:none;color:var(--red);font-size:144px;line-height:1;padding:0;text-shadow:0 6px 0 rgba(17,17,16,.08)}
 .finale.end .sub{background:none;color:var(--ink);margin-top:22px}
 @media (max-width:1100px){.finale.end .name{font-size:96px}}
-@media (max-width:700px){.finale.end{padding-top:96px}.finale.end .endnav{top:28px;gap:6px 18px}.finale.end .film{aspect-ratio:4/3}.finale.end .name{font-size:48px}.finale.end .inner{margin-top:0}.finale.end{padding-bottom:64px}}
+@media (max-width:700px){.finale.end{padding-top:48px}.finale.end .film{aspect-ratio:4/3}.finale.end .name{font-size:48px}.finale.end .inner{margin-top:0}.finale.end{padding-bottom:64px}}
 .finale.end .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
