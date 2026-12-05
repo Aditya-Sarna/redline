@@ -169,3 +169,10 @@ for (const story of document.querySelectorAll(".story")) {
   }, { rootMargin: "0px 0px -12% 0px" });
   steps.forEach((s) => io.observe(s));
 }
+
+// ------------------------------------------------------------------ Ending film: plays only while it is on screen
+const endFilm = document.querySelector(".finale.end video");
+if (endFilm && !still && "IntersectionObserver" in window) {
+  endFilm.muted = true;
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) endFilm.play().catch(() => {}); else endFilm.pause(); }, { threshold: 0.25 }).observe(endFilm);
+}

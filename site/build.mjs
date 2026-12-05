@@ -157,7 +157,7 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 <div data-reveal="1"><p class="eyebrow"><span class="n">06</span> Make your own</p><h2>Your town, your pack</h2><p>Add cards about a topic your group cares about, from climate to your own town. The <a href="/make-your-own">pack guide</a> shows how, and it takes about an afternoon.</p><a class="btn" href="/make-your-own">Pack guide <span class="arr" aria-hidden="true">→</span></a></div>
 </div>
 </section>
-<section class="finale bleed" aria-label="Redline"><span class="field"><span data-dots data-pattern="wave" data-cols="48" data-rows="14" data-size="300" data-color="#d62718"></span></span><div class="inner"><p class="name" aria-hidden="true">REDLINE</p><p class="sub">Everyone can win. Everyone can lose.</p><p><a class="btn primary" href="#download">Print it tonight</a></p></div></section>
+<section class="finale end bleed" aria-label="Redline"><div class="film"><video aria-hidden="true" muted playsinline loop preload="none" disablepictureinpicture poster="/media/end-first.webp" src="/media/end.mp4"></video></div><div class="inner"><p class="name" aria-hidden="true">REDLINE</p><p class="sub">Everyone can win. Everyone can lose.</p><p><a class="btn primary" href="#download">Print it tonight</a></p></div></section>
 
 `;
 
