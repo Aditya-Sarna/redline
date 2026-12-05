@@ -39,9 +39,9 @@ footer.site a{color:#fff}
 body.home .top{position:absolute;inset:0 0 auto;z-index:50;max-width:none;padding-inline:max(24px,calc(50vw - 620px))}
 .opening{position:relative;height:100svh;min-height:560px;overflow:hidden;background:var(--paper);color:var(--ink)}
 .reel{position:absolute;left:50%;top:50%;width:max(112vw,199.2svh);height:max(63vw,112svh);transform:translate(-50%,-50%)}
-.reel :is(.first,.anim,.last){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.reel{will-change:transform}.reel :is(.first,.anim,.last){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .reel .last{opacity:0;transform:scale(1.04);transition:opacity 1.4s var(--out),transform 2.4s var(--out)}
-.reel .anim{transition:opacity .9s var(--ease)}.reel .anim:not([src]){visibility:hidden}
+.reel .anim{transition:opacity .9s var(--ease);opacity:0}.opening.playing .reel .anim{opacity:1}
 /* Sits exactly over the video's corner mark: same geometry as .reel (cover-fit, centred) */
 .skip-intro{position:absolute;left:min(calc(50% + .406 * max(112vw,199.2svh)),calc(100vw - 76px));top:calc(50% + .335 * max(63vw,112svh));transform:translate(-50%,-50%);width:clamp(58px,calc(.056 * max(112vw,199.2svh)),116px);aspect-ratio:1;border-radius:50%;border:0;background:var(--paper);
   display:grid;place-items:center;cursor:pointer;font:600 9.5px/1 var(--mono);letter-spacing:.12em;color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08);z-index:3;transition:opacity .5s,transform .5s var(--out)}
