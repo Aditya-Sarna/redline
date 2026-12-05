@@ -34,9 +34,11 @@ class Recorded(Game):
         self.record = []
         self.rounds_started = 0
         self.by_title = {c.title: c for p in deck.packs for c in p.cards}
+        self.start = self._snap()
 
     def _snap(self):
-        return {"progress": [p.progress for p in self.players], "risk": dict(self.risk), "redline": self.redline}
+        return {"progress": [p.progress for p in self.players], "risk": dict(self.risk), "redline": self.redline,
+                "hands": [len(p.hand) for p in self.players], "deck": len(self.actions), "events": len(self.events)}
 
     def _record(self, kind, who, start, before):
         lines = self.log.lines[start:]
@@ -78,7 +80,7 @@ def play(args):
     return json.dumps({"seed": seed, "players": players, "lost": r.lost, "redline": r.redline, "rounds": r.rounds_played,
                        "scores": r.scores, "winner": r.winner, "winner_actor": r.winner_actor,
                        "actors": [_card(p.actor, deck) for p in g.players], "systems": systems, "steps": g.record,
-                       "overflows": dict(r.overflows), "start": {"progress": [0] * players, "risk": dict.fromkeys(g.order, START_RISK), "redline": 0}})
+                       "overflows": dict(r.overflows), "start": g.start})
 
 
 def many(args):

@@ -116,38 +116,31 @@ ${pdfRow("Cards (main deck and the Information Integrity expansion)", "redline-c
 
 <section id="watch" class="night bleed" aria-labelledby="bots-h">
 <p class="eyebrow" data-reveal><span class="n">04</span> Play in your browser</p>
-<h2 id="bots-h" data-reveal>Take a seat, or watch</h2>
-<p class="sub" data-reveal>Computer players run on the real rules. Play one seat yourself against them, or watch a whole game turn by turn and see what every card does.</p>
-<div class="modes-switch" data-reveal><button class="btn small" type="button" data-mode="play" aria-pressed="true">Play yourself</button><button class="btn small" type="button" data-mode="watch" aria-pressed="false">Watch the bots</button></div>
-<div id="play-pane">
-<div class="ctl"><div><label for="pplayers">Players</label><select id="pplayers"><option>3</option><option selected>4</option><option>5</option></select></div>
-<label class="check"><input type="checkbox" id="pexpansion"> Include the Information Integrity expansion</label>
-<button class="btn primary" type="button" id="pdeal">${D("spinner", { color: "#111110" })}Start a game</button></div>
-<p id="pstatus" class="status small muted" role="status" aria-live="polite"></p>
-<p id="perr" class="err" role="alert" hidden></p>
-<div id="pgame" hidden>
-<div class="pyou"><div class="pactor" id="pactor"></div><div><p class="hl" id="pturn"></p><p id="pgoal" class="small muted"></p><p id="prl"></p><div id="pmeter" class="meter" role="img"></div></div></div>
-<div id="phand" class="phand" aria-label="Your hand"></div>
-<div id="pend" aria-live="polite" hidden></div>
-<h3 class="ph">What just happened</h3>
-<ol id="plog" class="plog" aria-live="polite"></ol>
-<div id="pboard" class="board"></div>
-</div>
-</div>
-<div id="watch-pane" hidden>
-<div class="ctl"><div><label for="players">Players</label><select id="players"><option>3</option><option selected>4</option><option>5</option></select></div>
-<div><label for="seed">Game number (optional)</label><input type="text" id="seed" inputmode="numeric" placeholder="random"></div>
-<label class="check"><input type="checkbox" id="expansion"> Include the Information Integrity expansion</label>
+<h2 id="bots-h" data-reveal>Pull up a chair</h2>
+<p class="sub" data-reveal>Computer players sit down at a real table and play a whole game on the real rules. Watch the deal, every card they play, and how the trouble spreads.</p>
+<div class="room-ctl" data-reveal><div><label for="players">Players</label><select id="players"><option>3</option><option selected>4</option><option>5</option></select></div>
+<label class="check"><input type="checkbox" id="expansion"> Information Integrity expansion</label>
 <button class="btn primary" type="button" id="deal">${D("spinner", { color: "#111110" })}Deal a game</button></div>
 <p id="status" class="status small muted" role="status" aria-live="polite"></p>
 <p id="err" class="err" role="alert" hidden></p>
-<div id="game" hidden>
-<p id="rl"></p><div id="meter" class="meter" role="img"></div>
-<div id="now" aria-live="polite"></div>
-<div class="row"><button class="btn" type="button" id="prev">Previous</button><button class="btn primary" type="button" id="next">Next turn</button><button class="btn" type="button" id="all">Play to the end</button></div>
-<div id="board" class="board"></div>
-<div id="end" aria-live="polite" hidden></div>
+<div class="room" id="room" data-reveal>
+<div class="felt">
+<div class="seats" id="seats"></div>
+<div class="centre">
+<div class="rl-track"><span class="rl-label">Redline</span><div id="meter" class="meter" role="img" aria-label="Redline 0 of 10"></div><span class="rl-num" id="rlnum">0 / 10</span></div>
+<div class="piles">
+<div class="pile" id="deckpile"><span class="cback"></span><span class="pile-n" id="decknum"></span><span class="pile-l">Actions</span></div>
+<div class="spot" id="spot"><span class="spot-l">Table</span></div>
+<div class="pile ev" id="evpile"><span class="cback ev"></span><span class="pile-n" id="evnum"></span><span class="pile-l">Events</span></div>
 </div>
+<ul class="sysgrid" id="sys" aria-label="Society"></ul>
+</div>
+<div class="room-end" id="end" hidden></div>
+<div class="room-idle" id="idle"><p>Choose how many players, then deal.</p></div>
+</div>
+<p class="caption" id="caption" aria-live="polite"></p>
+<div class="playbar"><button class="btn small" type="button" id="pause" disabled>Pause</button><button class="btn small" type="button" id="next" disabled>Next move</button><button class="btn small" type="button" id="all" disabled>Skip to the end</button>
+<label class="speed">Speed <select id="speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option></select></label><span class="small muted" id="round"></span></div>
 </div>
 </section>
 
