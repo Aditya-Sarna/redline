@@ -1,5 +1,5 @@
-// Page motion for the Redline site: the 2-second opening, scroll reveals, and Dots Engine bits tied to the page.
-const INTRO = 2; // seconds: the animation plays once
+// Page motion for the Redline site: the 3-second opening, scroll reveals, and Dots Engine bits tied to the page.
+const INTRO = 3; // seconds: the animation plays once
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const dots = () => window.dots;
 const whenDots = (fn) => (window.dots ? fn() : document.addEventListener("dots:ready", fn, { once: true }));

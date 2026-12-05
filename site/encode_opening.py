@@ -1,8 +1,8 @@
-"""Encode the Redline and Sovereign openings as H.264 video, which browsers decode in hardware and play smoothly.
+"""Encode the Redline opening as H.264 video, which browsers decode in hardware and play smoothly.
 
-Redline: the first 2 seconds of the tiger film at its own 24 fps. Sovereign: the 10 fps GIF raised to 30 fps with
-two in-between frames per step, made by optical flow (each frame warped half-way towards the next), so motion is smooth.
-Usage: uv run --no-project --with opencv-python-headless python _studio/encode_openings.py <redline.mp4> <sovereign.gif> <out-dir>
+The panther GIF (10 fps) is raised to 30 fps with two in-between frames per step, made by optical flow (each frame
+warped part-way towards the next), so motion is smooth; then encoded as H.264 at 1280x720, plus first and last stills.
+Usage: uv run --no-project --with opencv-python-headless python site/encode_opening.py <panther.gif> site/media [crop-px]
 """
 import sys
 from pathlib import Path
@@ -39,25 +39,23 @@ def tween(a: np.ndarray, b: np.ndarray, t: float, dis) -> np.ndarray:
 
 
 def main() -> None:
-    red, sov, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
-    f = frames(red)[:48]
-    w = writer(out / "redline-opening.mp4", 24, (f[0].shape[1], f[0].shape[0]))
-    for x in f:
-        w.write(x)
-    w.release()
-
-    g = [cv2.resize(x, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC) for x in frames(sov)]
+    gif, out, crop = sys.argv[1], Path(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    cy = round(crop * 9 / 16)  # keep 16:9
+    g = [x[cy:x.shape[0] - cy, crop:x.shape[1] - crop] if crop else x for x in frames(gif)]
+    g = [cv2.resize(x, (1280, 720), interpolation=cv2.INTER_CUBIC) for x in g]
     dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
-    w = writer(out / "sovereign-opening.mp4", 30, (g[0].shape[1], g[0].shape[0]))
+    w = writer(out / "opening.mp4", 30, (1280, 720))
     for a, b in zip(g, g[1:], strict=False):
         w.write(a)
         for t in (1 / 3, 2 / 3):
             w.write(tween(a, b, t, dis))
     w.write(g[-1])
     w.release()
-    for name in ("redline-opening.mp4", "sovereign-opening.mp4"):
-        faststart(out / name)
-    print(len(f), "redline frames;", 3 * len(g) - 2, "sovereign frames")
+    faststart(out / "opening.mp4")
+    for name, f in (("first", g[0]), ("last", g[-1])):
+        cv2.imwrite(str(out / f"opening-{name}.webp"), f, [cv2.IMWRITE_WEBP_QUALITY, 85])
+        cv2.imwrite(str(out / f"opening-{name}-640.webp"), cv2.resize(f, (640, 360), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_WEBP_QUALITY, 85])
+    print(3 * len(g) - 2, "frames at 30 fps")
 
 
 def faststart(path: Path) -> None:
