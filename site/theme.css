@@ -246,14 +246,20 @@ html.reveal-on .story-steps li.on{opacity:1;transform:none}
   .skip-intro:hover{transform:scale(1.08)}
 }
 
-/* Ending: everyone in one queue at the rope; the name is painted on the floor in front of them */
-.finale.end{display:block;place-items:normal;min-height:0;background:#f4f6f8;color:var(--ink);padding:0 0 88px}
-.finale.end .film{position:relative;width:100%;max-width:1600px;margin:0 auto;aspect-ratio:16/9;overflow:hidden}
+/* Ending: everyone in one queue at the rope; the name is painted on the floor in front of them.
+   The film's background drifts a little in brightness, so instead of matching one colour its edges fade out, and the
+   page eases from white into the film's own grey-white above it: no seam anywhere. */
+.finale.end{position:relative;display:block;place-items:normal;min-height:0;color:var(--ink);padding:72px 0 88px;background:linear-gradient(#fff,#f2f4f6 200px)}
+.finale.end .film{position:relative;width:100%;max-width:1600px;margin:0 auto;aspect-ratio:16/9;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 5%,#000 90%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 5%,#000 90%,transparent);mask-composite:intersect}
 .finale.end video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.finale.end .film::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(rgba(244,246,248,0),#f4f6f8);pointer-events:none}
+.finale.end .endnav{position:absolute;left:0;right:0;top:calc(72px + min(100vw,1600px) * .012);z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;padding:0 16px;font:12px/1 var(--px);text-transform:uppercase;letter-spacing:0;word-spacing:.3em}
+.finale.end .endnav a{color:var(--ink);text-decoration:none;padding:8px 2px 6px;border-bottom:2px solid transparent;transition:color .3s,border-color .3s}
+.finale.end .endnav a:hover,.finale.end .endnav a:focus-visible{color:var(--red);border-bottom-color:var(--red)}
 .finale.end .inner{padding:0 16px;margin-top:-2.5vw}
 .finale.end .name{background:none;box-shadow:none;color:var(--red);font-size:144px;line-height:1;padding:0;text-shadow:0 6px 0 rgba(17,17,16,.08)}
 .finale.end .sub{background:none;color:var(--ink);margin-top:22px}
 @media (max-width:1100px){.finale.end .name{font-size:96px}}
-@media (max-width:700px){.finale.end .film{aspect-ratio:4/3}.finale.end .name{font-size:48px}.finale.end .inner{margin-top:0}.finale.end{padding-bottom:64px}}
+@media (max-width:700px){.finale.end{padding-top:96px}.finale.end .endnav{top:28px;gap:6px 18px}.finale.end .film{aspect-ratio:4/3}.finale.end .name{font-size:48px}.finale.end .inner{margin-top:0}.finale.end{padding-bottom:64px}}
 .finale.end .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
